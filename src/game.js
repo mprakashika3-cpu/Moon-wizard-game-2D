@@ -1,3 +1,4 @@
+import { playSound } from "./audio.js";
 import { CONFIG } from "./config.js";
 import { circleCollision, resizeCanvas } from "./utils.js";
 import {
@@ -52,9 +53,11 @@ const overlayEl = document.getElementById("overlay");
 const overlayTitleEl = document.getElementById("overlayTitle");
 const overlaySubtitleEl = document.getElementById("overlaySubtitle");
 const startButtonEl = document.getElementById("startButton");
+const pauseButtonEl = document.getElementById("pauseButton");
 
 const state = {
   running: false,
+  paused: false,
   width: window.innerWidth,
   height: window.innerHeight,
   time: 0,
@@ -128,9 +131,27 @@ function resetWorld() {
 }
 
 function startGame() {
+  if (state.paused) {
+    togglePause();
+    return;
+  }
   resetWorld();
   state.running = true;
+  state.paused = false;
   overlayEl.classList.add("is-hidden");
+}
+
+function togglePause() {
+  if (!state.running || state.paused) return;
+  state.paused = !state.paused;
+  if (state.paused) {
+    overlayTitleEl.textContent = "Game Paused";
+    overlaySubtitleEl.textContent = `Level ${state.level} · Score: ${state.score} · Crystals: ${state.crystalCount}`;
+    startButtonEl.textContent = "Resume";
+    overlayEl.classList.remove("is-hidden");
+  } else {
+    overlayEl.classList.add("is-hidden");
+  }
 }
 
 function endGame() {
@@ -154,6 +175,7 @@ function activateMoonlight() {
   const wizard = state.wizard;
   if (!state.running || !wizard || wizard.mana < CONFIG.moonlight.cost) return;
 
+  playSound("moonlight");
   wizard.mana -= CONFIG.moonlight.cost;
   state.moonlightPulse = {
     x: wizard.x,
@@ -182,6 +204,7 @@ function tryCastBolt() {
   if (!wizard || wizard.castTimer > 0 || wizard.mana < CONFIG.wizard.castCost) {
     return;
   }
+  playSound("cast");
   wizard.mana -= CONFIG.wizard.castCost;
   wizard.castTimer = CONFIG.wizard.castCooldown;
   state.bolts.push(createMoonBolt(wizard));
@@ -203,7 +226,7 @@ function update(dt) {
   state.time += dt;
   updateEnvironment(dt);
 
-  if (!state.running) return;
+  if (!state.running || state.paused) return;
 
   // Timed challenge countdown
   state.timeLeft = Math.max(0, state.timeLeft - dt);
@@ -282,6 +305,7 @@ function update(dt) {
   // Check collectible crystals (+100 pts)
   for (const crystal of state.crystals) {
     if (!crystal.collected && circleCollision(state.wizard, crystal)) {
+      playSound("crystal");
       crystal.collected = true;
       state.crystalCount += 1;
       state.score += 100;
@@ -298,6 +322,7 @@ function update(dt) {
     const levelBonus = 250 * state.level + Math.ceil(state.timeLeft) * 5;
     state.score += levelBonus;
     if (state.level < 4) {
+      playSound("win");
       state.particles.push(...createParticles(state.exitPortal.x, state.exitPortal.y, "#7ce8ff", 24));
       loadLevel(state.level + 1);
       return;
@@ -492,6 +517,9 @@ function bindEvents() {
     if (e.code.startsWith("Arrow")) {
       e.preventDefault();
     }
+    if (e.code === "KeyP" || e.code === "Escape") {
+      togglePause();
+    }
     if (e.code === "KeyE" || e.code === "ShiftLeft" || e.code === "ShiftRight") {
       activateMoonlight();
     }
@@ -519,6 +547,7 @@ function bindEvents() {
   });
 
   startButtonEl.addEventListener("click", startGame);
+  pauseButtonEl.addEventListener("click", togglePause);
 }
 
 function initGame() {
