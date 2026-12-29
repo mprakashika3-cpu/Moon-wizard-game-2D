@@ -100,8 +100,8 @@ export function createPlatforms(width, height) {
       disappearing: true,
       platState: "solid",
       platTimer: 0,
-      duration: 1.6,
-      respawnTime: 2.4,
+      duration: 1.3,
+      respawnTime: 2.2,
       moveAxis: null,
       dx: 0,
       dy: 0,
@@ -235,6 +235,17 @@ export function createObstacles(width, height) {
       range: 55,
       speed: 2.3,
       phase: 1.5,
+    },
+    {
+      x: width * 0.4,
+      y: groundY - 235,
+      baseX: width * 0.4,
+      baseY: groundY - 235,
+      radius: 13,
+      axis: "x",
+      range: 110,
+      speed: 2.7,
+      phase: 0.7,
     },
   ];
 }

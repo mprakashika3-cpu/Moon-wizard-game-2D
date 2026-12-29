@@ -34,6 +34,7 @@ const ctx = canvas.getContext("2d");
 
 const scoreEl = document.getElementById("scoreValue");
 const waveEl = document.getElementById("waveValue");
+const timerEl = document.getElementById("timerValue");
 const healthBarEl = document.getElementById("healthBar");
 const manaBarEl = document.getElementById("manaBar");
 const overlayEl = document.getElementById("overlay");
@@ -49,6 +50,7 @@ const state = {
   lastFrame: 0,
   score: 0,
   wave: 1,
+  timeLeft: 60,
   spawnTimer: 0,
   moonlightTimer: 0,
   moonlightPulse: null,
@@ -70,6 +72,7 @@ const state = {
 function syncHud() {
   scoreEl.textContent = String(state.score);
   waveEl.textContent = String(state.wave);
+  timerEl.textContent = `${Math.ceil(state.timeLeft)}s`;
   if (state.wizard) {
     healthBarEl.style.width = `${(state.wizard.health / state.wizard.maxHealth) * 100}%`;
     manaBarEl.style.width = `${(state.wizard.mana / state.wizard.maxMana) * 100}%`;
@@ -79,6 +82,7 @@ function syncHud() {
 function resetWorld() {
   state.score = 0;
   state.wave = 1;
+  state.timeLeft = 60;
   state.spawnTimer = 0.6;
   state.moonlightTimer = 0;
   state.moonlightPulse = null;
@@ -169,6 +173,13 @@ function update(dt) {
   updateEnvironment(dt);
 
   if (!state.running) return;
+
+  // Timed challenge countdown
+  state.timeLeft = Math.max(0, state.timeLeft - dt);
+  if (state.timeLeft <= 0) {
+    endGame();
+    return;
+  }
 
   // Update per-platform Moonlight reveal timers & fade
   for (const plat of state.platforms) {
