@@ -535,7 +535,15 @@ export function drawBoss(ctx, boss, time = 0) {
   if (!boss || boss.defeated) return;
 
   ctx.save();
-  ctx.translate(boss.x, boss.y);
+  if (boss.dying) {
+    const progress = Math.max(0, boss.deathTimer / 1.2);
+    const shakeX = Math.sin(time * 60) * 6 * progress;
+    ctx.translate(boss.x + shakeX, boss.y);
+    ctx.scale(progress, progress);
+    ctx.globalAlpha = progress;
+  } else {
+    ctx.translate(boss.x, boss.y);
+  }
 
   const pulse = 1 + 0.08 * Math.sin(time * 4);
   const aura = ctx.createRadialGradient(0, 0, 8, 0, 0, boss.radius * 2.1 * pulse);

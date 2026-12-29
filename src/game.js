@@ -366,7 +366,7 @@ function update(dt) {
     }
 
     // Hit Guardian Boss
-    if (state.boss && !state.boss.defeated && circleCollision(bolt, state.boss)) {
+    if (state.boss && !state.boss.defeated && !state.boss.dying && circleCollision(bolt, state.boss)) {
       state.boss.health = Math.max(0, state.boss.health - 25);
       state.boss.hurtFlash = 1;
       state.damageTexts.push({ x: bolt.x, y: bolt.y - 10, text: "-25", life: 0.7 });
@@ -374,9 +374,10 @@ function update(dt) {
       state.bolts.splice(i, 1);
 
       if (state.boss.health <= 0) {
-        state.boss.defeated = true;
+        state.boss.dying = true;
+        state.boss.deathTimer = 1.2;
         state.score += 500;
-        state.particles.push(...createParticles(state.boss.x, state.boss.y, "#7ce8ff", 32));
+        state.particles.push(...createParticles(state.boss.x, state.boss.y, "#7ce8ff", 36));
       }
     }
   }

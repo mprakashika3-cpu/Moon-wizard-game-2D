@@ -825,15 +825,27 @@ export function createBoss(width, height) {
     attackTimer: 2.2,
     warnTimer: 0,
     readyToFire: false,
+    dying: false,
+    deathTimer: 0,
     defeated: false,
   };
 }
 
 /**
- * Animate the Guardian Boss and manage its attack warning/cooldown cycle.
+ * Animate the Guardian Boss, attack cycle, and defeat animation.
  */
 export function updateBoss(boss, time, dt) {
   if (!boss || boss.defeated) return;
+
+  if (boss.dying) {
+    boss.deathTimer -= dt;
+    if (boss.deathTimer <= 0) {
+      boss.dying = false;
+      boss.defeated = true;
+    }
+    return;
+  }
+
   boss.x = boss.baseX + Math.sin(time * 1.1) * 140;
   boss.y = boss.baseY + Math.sin(time * 2.2) * 38;
   boss.hurtFlash = Math.max(0, boss.hurtFlash - dt * 4);
