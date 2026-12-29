@@ -49,6 +49,7 @@ const state = {
   time: 0,
   lastFrame: 0,
   score: 0,
+  level: 1,
   wave: 1,
   timeLeft: 60,
   spawnTimer: 0,
@@ -71,7 +72,7 @@ const state = {
 
 function syncHud() {
   scoreEl.textContent = String(state.score);
-  waveEl.textContent = String(state.wave);
+  waveEl.textContent = `L${state.level} · W${state.wave}`;
   timerEl.textContent = `${Math.ceil(state.timeLeft)}s`;
   if (state.wizard) {
     healthBarEl.style.width = `${(state.wizard.health / state.wizard.maxHealth) * 100}%`;
@@ -79,21 +80,25 @@ function syncHud() {
   }
 }
 
+function loadLevel(level) {
+  state.level = level;
+  state.timeLeft = 60;
+  state.bolts = [];
+  state.wisps = [];
+  state.moonlightPulse = null;
+  state.platforms = createPlatforms(state.width, state.height, level);
+  state.obstacles = createObstacles(state.width, state.height);
+  state.exitPortal = createExitPortal(state.width, state.height, level);
+  state.wizard = createWizard(state.width, state.height);
+  syncHud();
+}
+
 function resetWorld() {
   state.score = 0;
   state.wave = 1;
-  state.timeLeft = 60;
   state.spawnTimer = 0.6;
-  state.moonlightTimer = 0;
-  state.moonlightPulse = null;
-  state.bolts = [];
-  state.wisps = [];
   state.particles = [];
-  state.platforms = createPlatforms(state.width, state.height);
-  state.obstacles = createObstacles(state.width, state.height);
-  state.exitPortal = createExitPortal(state.width, state.height);
-  state.wizard = createWizard(state.width, state.height);
-  syncHud();
+  loadLevel(1);
 }
 
 function startGame() {
@@ -113,8 +118,8 @@ function endGame() {
 function winGame() {
   state.running = false;
   state.particles.push(...createParticles(state.exitPortal.x, state.exitPortal.y, "#7ce8ff", 28));
-  overlayTitleEl.textContent = "Level 1 Complete!";
-  overlaySubtitleEl.textContent = `You reached the Moonlight Portal with ${state.score} wisps banished.`;
+  overlayTitleEl.textContent = "Realm Conquered!";
+  overlaySubtitleEl.textContent = `You completed all 3 levels with ${state.score} wisps banished.`;
   startButtonEl.textContent = "Play Again";
   overlayEl.classList.remove("is-hidden");
 }
@@ -210,8 +215,13 @@ function update(dt) {
     state.platforms
   );
 
-  // Check Level 1 victory condition
+  // Check exit portal: advance to next level or win on Level 3
   if (state.exitPortal && circleCollision(state.wizard, state.exitPortal)) {
+    if (state.level < 3) {
+      state.particles.push(...createParticles(state.exitPortal.x, state.exitPortal.y, "#7ce8ff", 24));
+      loadLevel(state.level + 1);
+      return;
+    }
     winGame();
     return;
   }
@@ -344,9 +354,9 @@ function handleResize() {
   state.height = size.height;
   state.stars = createStars(state.width, state.height);
   state.fireflies = createFireflies(state.width, state.height);
-  state.platforms = createPlatforms(state.width, state.height);
+  state.platforms = createPlatforms(state.width, state.height, state.level);
   state.obstacles = createObstacles(state.width, state.height);
-  state.exitPortal = createExitPortal(state.width, state.height);
+  state.exitPortal = createExitPortal(state.width, state.height, state.level);
 }
 
 function bindEvents() {

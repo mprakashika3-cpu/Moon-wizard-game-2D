@@ -37,10 +37,137 @@ export function createFireflies(width, height, count = CONFIG.world.fireflyCount
 }
 
 /**
- * Create floating moonlit platforms (static, hidden, and moving).
+ * Create floating moonlit platforms for the given level.
  */
-export function createPlatforms(width, height) {
+export function createPlatforms(width, height, level = 1) {
   const groundY = height * CONFIG.world.groundRatio;
+
+  if (level === 2) {
+    return [
+      {
+        x: width * 0.12,
+        y: groundY - 105,
+        baseX: width * 0.12,
+        baseY: groundY - 105,
+        width: Math.min(150, width * 0.17),
+        height: 14,
+        hidden: false,
+        revealAlpha: 1,
+        moveAxis: "x",
+        range: 70,
+        speed: 1.8,
+        phase: 0,
+        dx: 0,
+        dy: 0,
+      },
+      {
+        x: width * 0.36,
+        y: groundY - 175,
+        baseX: width * 0.36,
+        baseY: groundY - 175,
+        width: Math.min(140, width * 0.16),
+        height: 14,
+        hidden: true,
+        revealAlpha: 0,
+        revealTimer: 0,
+        moveAxis: null,
+        dx: 0,
+        dy: 0,
+      },
+      {
+        x: width * 0.56,
+        y: groundY - 225,
+        baseX: width * 0.56,
+        baseY: groundY - 225,
+        width: Math.min(135, width * 0.15),
+        height: 14,
+        hidden: false,
+        revealAlpha: 1,
+        disappearing: true,
+        platState: "solid",
+        platTimer: 0,
+        duration: 1.2,
+        respawnTime: 2.0,
+        moveAxis: null,
+        dx: 0,
+        dy: 0,
+      },
+      {
+        x: width * 0.75,
+        y: groundY - 280,
+        baseX: width * 0.75,
+        baseY: groundY - 280,
+        width: Math.min(150, width * 0.17),
+        height: 14,
+        hidden: true,
+        revealAlpha: 0,
+        revealTimer: 0,
+        moveAxis: "y",
+        range: 30,
+        speed: 1.7,
+        phase: 0.8,
+        dx: 0,
+        dy: 0,
+      },
+    ];
+  }
+
+  if (level >= 3) {
+    return [
+      {
+        x: width * 0.18,
+        y: groundY - 115,
+        baseX: width * 0.18,
+        baseY: groundY - 115,
+        width: Math.min(135, width * 0.15),
+        height: 14,
+        hidden: false,
+        revealAlpha: 1,
+        disappearing: true,
+        platState: "solid",
+        platTimer: 0,
+        duration: 1.1,
+        respawnTime: 2.0,
+        moveAxis: null,
+        dx: 0,
+        dy: 0,
+      },
+      {
+        x: width * 0.44,
+        y: groundY - 200,
+        baseX: width * 0.44,
+        baseY: groundY - 200,
+        width: Math.min(145, width * 0.16),
+        height: 14,
+        hidden: true,
+        revealAlpha: 0,
+        revealTimer: 0,
+        moveAxis: "x",
+        range: 80,
+        speed: 2.1,
+        phase: 0.4,
+        dx: 0,
+        dy: 0,
+      },
+      {
+        x: width * 0.68,
+        y: groundY - 290,
+        baseX: width * 0.68,
+        baseY: groundY - 290,
+        width: Math.min(150, width * 0.17),
+        height: 14,
+        hidden: false,
+        revealAlpha: 1,
+        moveAxis: "y",
+        range: 36,
+        speed: 1.9,
+        phase: 1.2,
+        dx: 0,
+        dy: 0,
+      },
+    ];
+  }
+
   return [
     {
       x: width * 0.14,
@@ -158,10 +285,24 @@ export function updatePlatforms(platforms, time, dt = 0.016) {
 }
 
 /**
- * Create the Level 1 Moonlight Exit Portal at the top of the platform path.
+ * Create the Moonlight Exit Portal for the given level.
  */
-export function createExitPortal(width, height) {
+export function createExitPortal(width, height, level = 1) {
   const groundY = height * CONFIG.world.groundRatio;
+  if (level === 2) {
+    return {
+      x: width * 0.75 + Math.min(150, width * 0.17) * 0.5,
+      y: groundY - 325,
+      radius: 26,
+    };
+  }
+  if (level >= 3) {
+    return {
+      x: width * 0.68 + Math.min(150, width * 0.17) * 0.5,
+      y: groundY - 340,
+      radius: 26,
+    };
+  }
   return {
     x: width * 0.28 + Math.min(170, width * 0.18) * 0.5,
     y: groundY - 305,
