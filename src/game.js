@@ -9,6 +9,7 @@ import {
   createShadowWisp,
   createStars,
   createWizard,
+  updatePlatforms,
   updateWizard,
 } from "./entities.js";
 import {
@@ -165,6 +166,8 @@ function update(dt) {
     state.moonlightPulse.radius += 520 * dt;
     state.moonlightPulse.alpha = Math.max(0, state.moonlightPulse.alpha - dt * 1.4);
   }
+
+  updatePlatforms(state.platforms, state.time);
 
   updateWizard(
     state.wizard,

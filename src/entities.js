@@ -37,16 +37,89 @@ export function createFireflies(width, height, count = CONFIG.world.fireflyCount
 }
 
 /**
- * Create floating moonlit platforms (some hidden until revealed by Moonlight).
+ * Create floating moonlit platforms (static, hidden, and moving).
  */
 export function createPlatforms(width, height) {
   const groundY = height * CONFIG.world.groundRatio;
   return [
-    { x: width * 0.16, y: groundY - 105, width: Math.min(180, width * 0.2), height: 14, hidden: false, revealAlpha: 1 },
-    { x: width * 0.42, y: groundY - 190, width: Math.min(200, width * 0.22), height: 14, hidden: true, revealAlpha: 0 },
-    { x: width * 0.68, y: groundY - 115, width: Math.min(180, width * 0.2), height: 14, hidden: false, revealAlpha: 1 },
-    { x: width * 0.28, y: groundY - 265, width: Math.min(170, width * 0.18), height: 14, hidden: true, revealAlpha: 0 },
+    {
+      x: width * 0.14,
+      y: groundY - 105,
+      baseX: width * 0.14,
+      baseY: groundY - 105,
+      width: Math.min(170, width * 0.19),
+      height: 14,
+      hidden: false,
+      revealAlpha: 1,
+      moveAxis: "x",
+      range: 55,
+      speed: 1.4,
+      phase: 0,
+      dx: 0,
+      dy: 0,
+    },
+    {
+      x: width * 0.42,
+      y: groundY - 190,
+      baseX: width * 0.42,
+      baseY: groundY - 190,
+      width: Math.min(200, width * 0.22),
+      height: 14,
+      hidden: true,
+      revealAlpha: 0,
+      moveAxis: null,
+      dx: 0,
+      dy: 0,
+    },
+    {
+      x: width * 0.68,
+      y: groundY - 125,
+      baseX: width * 0.68,
+      baseY: groundY - 125,
+      width: Math.min(170, width * 0.19),
+      height: 14,
+      hidden: false,
+      revealAlpha: 1,
+      moveAxis: "y",
+      range: 42,
+      speed: 1.6,
+      phase: 1.2,
+      dx: 0,
+      dy: 0,
+    },
+    {
+      x: width * 0.28,
+      y: groundY - 265,
+      baseX: width * 0.28,
+      baseY: groundY - 265,
+      width: Math.min(170, width * 0.18),
+      height: 14,
+      hidden: true,
+      revealAlpha: 0,
+      moveAxis: null,
+      dx: 0,
+      dy: 0,
+    },
   ];
+}
+
+/**
+ * Smoothly update horizontally and vertically moving platforms.
+ */
+export function updatePlatforms(platforms, time) {
+  for (const plat of platforms) {
+    const prevX = plat.x;
+    const prevY = plat.y;
+
+    if (plat.moveAxis === "x") {
+      plat.x = plat.baseX + Math.sin(time * plat.speed + plat.phase) * plat.range;
+    } else if (plat.moveAxis === "y") {
+      plat.y = plat.baseY + Math.sin(time * plat.speed + plat.phase) * plat.range;
+    }
+
+    plat.dx = plat.x - prevX;
+    plat.dy = plat.y - prevY;
+  }
 }
 
 /**
@@ -132,7 +205,8 @@ export function updateWizard(wizard, input, dt, bounds, platforms = []) {
       const withinX =
         wizard.x + wizard.radius * 0.6 > plat.x &&
         wizard.x - wizard.radius * 0.6 < plat.x + plat.width;
-      if (withinX && prevBottom <= plat.y + 4 && nextBottom >= plat.y) {
+      if (withinX && prevBottom <= plat.y + 6 && nextBottom >= plat.y) {
+        wizard.x += plat.dx || 0;
         wizard.y = plat.y - wizard.radius;
         wizard.vy = 0;
         wizard.grounded = true;
