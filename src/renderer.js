@@ -291,24 +291,37 @@ export function drawCastleEnvironment(ctx, width, height, time = 0) {
 export function drawPlatforms(ctx, platforms, time = 0) {
   for (const plat of platforms) {
     if (plat.hidden && plat.revealAlpha <= 0.02) continue;
+    if (plat.disappearing && plat.platState === "gone") continue;
 
     ctx.save();
-    ctx.globalAlpha = plat.hidden ? plat.revealAlpha : 1;
+    const isWarning = plat.disappearing && plat.platState === "warning";
+    const shakeX = isWarning ? Math.sin(time * 48) * 2.5 : 0;
+    const warningAlpha = isWarning ? 0.45 + 0.55 * Math.abs(Math.sin(time * 16)) : 1;
+
+    ctx.globalAlpha = (plat.hidden ? plat.revealAlpha : 1) * warningAlpha;
 
     const shimmer = plat.hidden ? 16 + 6 * Math.sin(time * 5) : 12;
-    ctx.shadowColor = plat.hidden ? "rgba(179, 136, 255, 0.75)" : "rgba(124, 232, 255, 0.35)";
+    ctx.shadowColor = isWarning
+      ? "rgba(255, 184, 108, 0.85)"
+      : plat.hidden
+        ? "rgba(179, 136, 255, 0.75)"
+        : "rgba(124, 232, 255, 0.35)";
     ctx.shadowBlur = shimmer;
 
-    ctx.fillStyle = plat.hidden ? "rgba(44, 34, 92, 0.88)" : CONFIG.palette.platformBody;
+    ctx.fillStyle = isWarning
+      ? "rgba(92, 46, 36, 0.9)"
+      : plat.hidden
+        ? "rgba(44, 34, 92, 0.88)"
+        : CONFIG.palette.platformBody;
     ctx.beginPath();
-    ctx.roundRect(plat.x, plat.y, plat.width, plat.height, 7);
+    ctx.roundRect(plat.x + shakeX, plat.y, plat.width, plat.height, 7);
     ctx.fill();
 
-    ctx.strokeStyle = plat.hidden ? "#d8b4ff" : CONFIG.palette.platformTop;
-    ctx.lineWidth = plat.hidden ? 2.4 : 2;
+    ctx.strokeStyle = isWarning ? "#ffb86c" : plat.hidden ? "#d8b4ff" : CONFIG.palette.platformTop;
+    ctx.lineWidth = plat.hidden || isWarning ? 2.4 : 2;
     ctx.beginPath();
-    ctx.moveTo(plat.x + 6, plat.y + 1);
-    ctx.lineTo(plat.x + plat.width - 6, plat.y + 1);
+    ctx.moveTo(plat.x + shakeX + 6, plat.y + 1);
+    ctx.lineTo(plat.x + shakeX + plat.width - 6, plat.y + 1);
     ctx.stroke();
     ctx.restore();
   }

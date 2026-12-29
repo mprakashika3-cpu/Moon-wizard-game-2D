@@ -188,7 +188,7 @@ function update(dt) {
     state.moonlightPulse.alpha = Math.max(0, state.moonlightPulse.alpha - dt * 1.4);
   }
 
-  updatePlatforms(state.platforms, state.time);
+  updatePlatforms(state.platforms, state.time, dt);
   updateObstacles(state.obstacles, state.time);
 
   updateWizard(

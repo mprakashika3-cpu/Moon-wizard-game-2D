@@ -89,6 +89,24 @@ export function createPlatforms(width, height) {
       dy: 0,
     },
     {
+      x: width * 0.52,
+      y: groundY - 95,
+      baseX: width * 0.52,
+      baseY: groundY - 95,
+      width: Math.min(140, width * 0.16),
+      height: 14,
+      hidden: false,
+      revealAlpha: 1,
+      disappearing: true,
+      platState: "solid",
+      platTimer: 0,
+      duration: 1.6,
+      respawnTime: 2.4,
+      moveAxis: null,
+      dx: 0,
+      dy: 0,
+    },
+    {
       x: width * 0.28,
       y: groundY - 265,
       baseX: width * 0.28,
@@ -106,9 +124,9 @@ export function createPlatforms(width, height) {
 }
 
 /**
- * Smoothly update horizontally and vertically moving platforms.
+ * Smoothly update moving and disappearing platforms.
  */
-export function updatePlatforms(platforms, time) {
+export function updatePlatforms(platforms, time, dt = 0.016) {
   for (const plat of platforms) {
     const prevX = plat.x;
     const prevY = plat.y;
@@ -121,6 +139,21 @@ export function updatePlatforms(platforms, time) {
 
     plat.dx = plat.x - prevX;
     plat.dy = plat.y - prevY;
+
+    if (plat.disappearing) {
+      if (plat.platState === "warning") {
+        plat.platTimer -= dt;
+        if (plat.platTimer <= 0) {
+          plat.platState = "gone";
+          plat.platTimer = plat.respawnTime;
+        }
+      } else if (plat.platState === "gone") {
+        plat.platTimer -= dt;
+        if (plat.platTimer <= 0) {
+          plat.platState = "solid";
+        }
+      }
+    }
   }
 }
 
@@ -263,6 +296,7 @@ export function updateWizard(wizard, input, dt, bounds, platforms = []) {
   if (wizard.vy >= 0) {
     for (const plat of platforms) {
       if (plat.hidden && plat.revealAlpha < 0.35) continue;
+      if (plat.disappearing && plat.platState === "gone") continue;
       const withinX =
         wizard.x + wizard.radius * 0.6 > plat.x &&
         wizard.x - wizard.radius * 0.6 < plat.x + plat.width;
@@ -271,6 +305,10 @@ export function updateWizard(wizard, input, dt, bounds, platforms = []) {
         wizard.y = plat.y - wizard.radius;
         wizard.vy = 0;
         wizard.grounded = true;
+        if (plat.disappearing && plat.platState === "solid") {
+          plat.platState = "warning";
+          plat.platTimer = plat.duration;
+        }
         break;
       }
     }
