@@ -396,6 +396,45 @@ export function drawMoonlightPulse(ctx, pulse) {
 }
 
 /**
+ * Draw collectible lunar crystals with floating bob and pulse animation.
+ */
+export function drawCrystals(ctx, crystals, time = 0) {
+  for (const crystal of crystals) {
+    if (crystal.collected) continue;
+
+    const bobY = crystal.y + Math.sin(time * 3.5 + crystal.phase) * 5;
+    const pulse = 1 + 0.12 * Math.sin(time * 5 + crystal.phase);
+
+    ctx.save();
+    ctx.translate(crystal.x, bobY);
+    ctx.scale(pulse, pulse);
+
+    ctx.shadowColor = "#7ce8ff";
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = "#a8f3ff";
+
+    ctx.beginPath();
+    ctx.moveTo(0, -12);
+    ctx.lineTo(8, 0);
+    ctx.lineTo(0, 12);
+    ctx.lineTo(-8, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.moveTo(0, -6);
+    ctx.lineTo(3.5, 0);
+    ctx.lineTo(0, 6);
+    ctx.lineTo(-3.5, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+  }
+}
+
+/**
  * Draw the swirling Level 1 Moonlight Exit Portal.
  */
 export function drawExitPortal(ctx, portal, time = 0) {

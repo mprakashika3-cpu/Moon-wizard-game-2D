@@ -285,6 +285,32 @@ export function updatePlatforms(platforms, time, dt = 0.016) {
 }
 
 /**
+ * Create collectible lunar crystals along the platforming path.
+ */
+export function createCrystals(width, height, level = 1) {
+  const groundY = height * CONFIG.world.groundRatio;
+  if (level === 2) {
+    return [
+      { x: width * 0.16, y: groundY - 140, radius: 11, phase: 0, collected: false },
+      { x: width * 0.42, y: groundY - 210, radius: 11, phase: 1.1, collected: false },
+      { x: width * 0.62, y: groundY - 260, radius: 11, phase: 2.2, collected: false },
+    ];
+  }
+  if (level >= 3) {
+    return [
+      { x: width * 0.24, y: groundY - 150, radius: 11, phase: 0.4, collected: false },
+      { x: width * 0.5, y: groundY - 235, radius: 11, phase: 1.6, collected: false },
+      { x: width * 0.74, y: groundY - 325, radius: 11, phase: 2.8, collected: false },
+    ];
+  }
+  return [
+    { x: width * 0.22, y: groundY - 140, radius: 11, phase: 0, collected: false },
+    { x: width * 0.5, y: groundY - 225, radius: 11, phase: 1.3, collected: false },
+    { x: width * 0.76, y: groundY - 160, radius: 11, phase: 2.4, collected: false },
+  ];
+}
+
+/**
  * Create the Moonlight Exit Portal for the given level.
  */
 export function createExitPortal(width, height, level = 1) {

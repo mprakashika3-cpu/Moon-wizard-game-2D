@@ -1,6 +1,7 @@
 import { CONFIG } from "./config.js";
 import { circleCollision, resizeCanvas } from "./utils.js";
 import {
+  createCrystals,
   createExitPortal,
   createFireflies,
   createMoonBolt,
@@ -18,6 +19,7 @@ import {
 import {
   drawBolts,
   drawCastleEnvironment,
+  drawCrystals,
   drawExitPortal,
   drawLandscape,
   drawMoonlightPulse,
@@ -35,6 +37,7 @@ const ctx = canvas.getContext("2d");
 const scoreEl = document.getElementById("scoreValue");
 const waveEl = document.getElementById("waveValue");
 const timerEl = document.getElementById("timerValue");
+const crystalEl = document.getElementById("crystalValue");
 const healthBarEl = document.getElementById("healthBar");
 const manaBarEl = document.getElementById("manaBar");
 const overlayEl = document.getElementById("overlay");
@@ -49,6 +52,7 @@ const state = {
   time: 0,
   lastFrame: 0,
   score: 0,
+  crystalCount: 0,
   level: 1,
   wave: 1,
   timeLeft: 60,
@@ -58,6 +62,7 @@ const state = {
   stars: [],
   fireflies: [],
   platforms: [],
+  crystals: [],
   obstacles: [],
   exitPortal: null,
   wizard: null,
@@ -74,6 +79,7 @@ function syncHud() {
   scoreEl.textContent = String(state.score);
   waveEl.textContent = `L${state.level} · W${state.wave}`;
   timerEl.textContent = `${Math.ceil(state.timeLeft)}s`;
+  crystalEl.textContent = String(state.crystalCount);
   if (state.wizard) {
     healthBarEl.style.width = `${(state.wizard.health / state.wizard.maxHealth) * 100}%`;
     manaBarEl.style.width = `${(state.wizard.mana / state.wizard.maxMana) * 100}%`;
@@ -87,6 +93,7 @@ function loadLevel(level) {
   state.wisps = [];
   state.moonlightPulse = null;
   state.platforms = createPlatforms(state.width, state.height, level);
+  state.crystals = createCrystals(state.width, state.height, level);
   state.obstacles = createObstacles(state.width, state.height);
   state.exitPortal = createExitPortal(state.width, state.height, level);
   state.wizard = createWizard(state.width, state.height);
@@ -95,6 +102,7 @@ function loadLevel(level) {
 
 function resetWorld() {
   state.score = 0;
+  state.crystalCount = 0;
   state.wave = 1;
   state.spawnTimer = 0.6;
   state.particles = [];
@@ -215,6 +223,16 @@ function update(dt) {
     state.platforms
   );
 
+  // Check collectible crystals
+  for (const crystal of state.crystals) {
+    if (!crystal.collected && circleCollision(state.wizard, crystal)) {
+      crystal.collected = true;
+      state.crystalCount += 1;
+      state.wizard.mana = Math.min(state.wizard.maxMana, state.wizard.mana + 15);
+      state.particles.push(...createParticles(crystal.x, crystal.y, "#a8f3ff", 12));
+    }
+  }
+
   // Check exit portal: advance to next level or win on Level 3
   if (state.exitPortal && circleCollision(state.wizard, state.exitPortal)) {
     if (state.level < 3) {
@@ -327,6 +345,7 @@ function render() {
   drawLandscape(ctx, state.width, state.height, state.fireflies, state.time);
   drawCastleEnvironment(ctx, state.width, state.height, state.time);
   drawPlatforms(ctx, state.platforms, state.time);
+  drawCrystals(ctx, state.crystals, state.time);
   drawObstacles(ctx, state.obstacles, state.time);
   drawExitPortal(ctx, state.exitPortal, state.time);
   drawMoonlightPulse(ctx, state.moonlightPulse);
@@ -355,6 +374,7 @@ function handleResize() {
   state.stars = createStars(state.width, state.height);
   state.fireflies = createFireflies(state.width, state.height);
   state.platforms = createPlatforms(state.width, state.height, state.level);
+  state.crystals = createCrystals(state.width, state.height, state.level);
   state.obstacles = createObstacles(state.width, state.height);
   state.exitPortal = createExitPortal(state.width, state.height, state.level);
 }
