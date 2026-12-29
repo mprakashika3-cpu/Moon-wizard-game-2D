@@ -179,6 +179,30 @@ export function drawLandscape(ctx, width, height, fireflies, time) {
 }
 
 /**
+ * Draw floating moonlit platforms.
+ */
+export function drawPlatforms(ctx, platforms) {
+  for (const plat of platforms) {
+    ctx.save();
+    ctx.shadowColor = "rgba(124, 232, 255, 0.35)";
+    ctx.shadowBlur = 12;
+
+    ctx.fillStyle = CONFIG.palette.platformBody;
+    ctx.beginPath();
+    ctx.roundRect(plat.x, plat.y, plat.width, plat.height, 7);
+    ctx.fill();
+
+    ctx.strokeStyle = CONFIG.palette.platformTop;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(plat.x + 6, plat.y + 1);
+    ctx.lineTo(plat.x + plat.width - 6, plat.y + 1);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+/**
  * Draw the Moon Wizard with a magical robe, pointed hat, glowing staff, and idle animation.
  */
 export function drawWizard(ctx, wizard, time = 0) {

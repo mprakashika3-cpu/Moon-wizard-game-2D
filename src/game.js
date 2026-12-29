@@ -4,6 +4,7 @@ import {
   createFireflies,
   createMoonBolt,
   createParticles,
+  createPlatforms,
   createShadowWisp,
   createStars,
   createWizard,
@@ -14,6 +15,7 @@ import {
   drawLandscape,
   drawMoonlitSky,
   drawParticles,
+  drawPlatforms,
   drawWisps,
   drawWizard,
 } from "./renderer.js";
@@ -41,6 +43,7 @@ const state = {
   spawnTimer: 0,
   stars: [],
   fireflies: [],
+  platforms: [],
   wizard: null,
   bolts: [],
   wisps: [],
@@ -67,6 +70,7 @@ function resetWorld() {
   state.bolts = [];
   state.wisps = [];
   state.particles = [];
+  state.platforms = createPlatforms(state.width, state.height);
   state.wizard = createWizard(state.width, state.height);
   syncHud();
 }
@@ -113,7 +117,13 @@ function update(dt) {
 
   if (!state.running) return;
 
-  updateWizard(state.wizard, state.input, dt, { width: state.width, height: state.height });
+  updateWizard(
+    state.wizard,
+    state.input,
+    dt,
+    { width: state.width, height: state.height },
+    state.platforms
+  );
 
   if (state.input.pointer.down) {
     tryCastBolt();
@@ -198,6 +208,7 @@ function update(dt) {
 function render() {
   drawMoonlitSky(ctx, state.width, state.height, state.stars, state.time);
   drawLandscape(ctx, state.width, state.height, state.fireflies, state.time);
+  drawPlatforms(ctx, state.platforms);
   drawParticles(ctx, state.particles);
   drawBolts(ctx, state.bolts);
   drawWisps(ctx, state.wisps, state.time);
@@ -222,6 +233,7 @@ function handleResize() {
   state.height = size.height;
   state.stars = createStars(state.width, state.height);
   state.fireflies = createFireflies(state.width, state.height);
+  state.platforms = createPlatforms(state.width, state.height);
 }
 
 function bindEvents() {

@@ -37,16 +37,30 @@ export function createFireflies(width, height, count = CONFIG.world.fireflyCount
 }
 
 /**
+ * Create floating moonlit platforms for vertical traversal.
+ */
+export function createPlatforms(width, height) {
+  const groundY = height * CONFIG.world.groundRatio;
+  return [
+    { x: width * 0.16, y: groundY - 105, width: Math.min(180, width * 0.2), height: 14 },
+    { x: width * 0.42, y: groundY - 190, width: Math.min(200, width * 0.22), height: 14 },
+    { x: width * 0.68, y: groundY - 115, width: Math.min(180, width * 0.2), height: 14 },
+  ];
+}
+
+/**
  * Create the Moon Wizard player entity.
  */
 export function createWizard(width, height) {
+  const groundY = height * CONFIG.world.groundRatio;
   return {
     x: width * 0.5,
-    y: height * 0.65,
+    y: groundY - CONFIG.wizard.radius,
     vx: 0,
     vy: 0,
     radius: CONFIG.wizard.radius,
     speed: CONFIG.wizard.speed,
+    grounded: true,
     health: CONFIG.wizard.maxHealth,
     maxHealth: CONFIG.wizard.maxHealth,
     mana: CONFIG.wizard.maxMana,
@@ -59,40 +73,66 @@ export function createWizard(width, height) {
 }
 
 /**
- * Update wizard smooth velocity-based movement, mana regeneration, and bounds.
+ * Update wizard horizontal movement, jumping, gravity, and platform landing.
  */
-export function updateWizard(wizard, input, dt, bounds) {
+export function updateWizard(wizard, input, dt, bounds, platforms = []) {
   let moveX = 0;
-  let moveY = 0;
 
-  if (input.keys.has("KeyW") || input.keys.has("ArrowUp")) moveY -= 1;
-  if (input.keys.has("KeyS") || input.keys.has("ArrowDown")) moveY += 1;
   if (input.keys.has("KeyA") || input.keys.has("ArrowLeft")) moveX -= 1;
   if (input.keys.has("KeyD") || input.keys.has("ArrowRight")) moveX += 1;
 
-  let targetVx = 0;
-  let targetVy = 0;
+  const targetVx = moveX * wizard.speed;
+  const smoothing = 1 - Math.exp(-14 * dt);
+  wizard.vx += (targetVx - wizard.vx) * smoothing;
 
-  if (moveX !== 0 || moveY !== 0) {
-    const len = Math.hypot(moveX, moveY);
-    targetVx = (moveX / len) * wizard.speed;
-    targetVy = (moveY / len) * wizard.speed;
+  if (moveX !== 0) {
     wizard.bobPhase += dt * 9;
   } else {
     wizard.bobPhase += dt * 2.5;
   }
 
-  // Smooth acceleration and deceleration
-  const smoothing = 1 - Math.exp(-14 * dt);
-  wizard.vx += (targetVx - wizard.vx) * smoothing;
-  wizard.vy += (targetVy - wizard.vy) * smoothing;
+  // Jump when grounded
+  const jumpPressed =
+    input.keys.has("Space") || input.keys.has("KeyW") || input.keys.has("ArrowUp");
+  if (jumpPressed && wizard.grounded) {
+    wizard.vy = CONFIG.wizard.jumpVelocity;
+    wizard.grounded = false;
+  }
 
+  // Apply gravity
+  wizard.vy += CONFIG.wizard.gravity * dt;
+
+  const prevBottom = wizard.y + wizard.radius;
   wizard.x += wizard.vx * dt;
   wizard.y += wizard.vy * dt;
+  const nextBottom = wizard.y + wizard.radius;
 
+  // Horizontal bounds
   const margin = wizard.radius + 10;
   wizard.x = clamp(wizard.x, margin, bounds.width - margin);
-  wizard.y = clamp(wizard.y, bounds.height * 0.28, bounds.height - margin);
+
+  // Platform & ground landing detection
+  wizard.grounded = false;
+  if (wizard.vy >= 0) {
+    for (const plat of platforms) {
+      const withinX =
+        wizard.x + wizard.radius * 0.6 > plat.x &&
+        wizard.x - wizard.radius * 0.6 < plat.x + plat.width;
+      if (withinX && prevBottom <= plat.y + 4 && nextBottom >= plat.y) {
+        wizard.y = plat.y - wizard.radius;
+        wizard.vy = 0;
+        wizard.grounded = true;
+        break;
+      }
+    }
+  }
+
+  const groundY = bounds.height * CONFIG.world.groundRatio;
+  if (wizard.y + wizard.radius >= groundY) {
+    wizard.y = groundY - wizard.radius;
+    wizard.vy = 0;
+    wizard.grounded = true;
+  }
 
   wizard.aimAngle = Math.atan2(input.pointer.y - wizard.y, input.pointer.x - wizard.x);
   wizard.mana = Math.min(wizard.maxMana, wizard.mana + CONFIG.wizard.manaRegen * dt);

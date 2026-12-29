@@ -7,6 +7,8 @@ export const CONFIG = {
   wizard: {
     radius: 18,
     speed: 270,
+    gravity: 1350,
+    jumpVelocity: -560,
     maxHealth: 100,
     maxMana: 100,
     manaRegen: 22,
@@ -38,6 +40,8 @@ export const CONFIG = {
     treeMid: "#091026",
     hillFront: "#060a19",
     treeFront: "#040712",
+    platformBody: "#162147",
+    platformTop: "#7ce8ff",
     mist: "rgba(124, 232, 255, 0.08)",
     wizardRobe: "#3a4f9c",
     wizardHat: "#23326b",
