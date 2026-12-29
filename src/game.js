@@ -118,7 +118,7 @@ function startGame() {
 function endGame() {
   state.running = false;
   overlayTitleEl.textContent = "The Moon Fades";
-  overlaySubtitleEl.textContent = `You banished ${state.score} shadow wisps and reached Wave ${state.wave}.`;
+  overlaySubtitleEl.textContent = `Final Score: ${state.score} · Crystals: ${state.crystalCount} · Reached Level ${state.level}.`;
   startButtonEl.textContent = "Cast Again";
   overlayEl.classList.remove("is-hidden");
 }
@@ -127,7 +127,7 @@ function winGame() {
   state.running = false;
   state.particles.push(...createParticles(state.exitPortal.x, state.exitPortal.y, "#7ce8ff", 28));
   overlayTitleEl.textContent = "Realm Conquered!";
-  overlaySubtitleEl.textContent = `You completed all 3 levels with ${state.score} wisps banished.`;
+  overlaySubtitleEl.textContent = `Final Score: ${state.score} · Crystals: ${state.crystalCount} · All 3 Levels Complete!`;
   startButtonEl.textContent = "Play Again";
   overlayEl.classList.remove("is-hidden");
 }
@@ -223,18 +223,21 @@ function update(dt) {
     state.platforms
   );
 
-  // Check collectible crystals
+  // Check collectible crystals (+100 pts)
   for (const crystal of state.crystals) {
     if (!crystal.collected && circleCollision(state.wizard, crystal)) {
       crystal.collected = true;
       state.crystalCount += 1;
+      state.score += 100;
       state.wizard.mana = Math.min(state.wizard.maxMana, state.wizard.mana + 15);
       state.particles.push(...createParticles(crystal.x, crystal.y, "#a8f3ff", 12));
     }
   }
 
-  // Check exit portal: advance to next level or win on Level 3
+  // Check exit portal: award level + time bonus, advance or win
   if (state.exitPortal && circleCollision(state.wizard, state.exitPortal)) {
+    const levelBonus = 250 * state.level + Math.ceil(state.timeLeft) * 5;
+    state.score += levelBonus;
     if (state.level < 3) {
       state.particles.push(...createParticles(state.exitPortal.x, state.exitPortal.y, "#7ce8ff", 24));
       loadLevel(state.level + 1);
@@ -304,8 +307,8 @@ function update(dt) {
         state.particles.push(...createParticles(wisp.x, wisp.y, CONFIG.palette.boltGlow, 12));
         state.bolts.splice(j, 1);
         state.wisps.splice(i, 1);
-        state.score += 1;
-        state.wave = 1 + Math.floor(state.score / 10);
+        state.score += 25;
+        state.wave = 1 + Math.floor(state.score / 300);
         destroyed = true;
         break;
       }
