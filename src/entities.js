@@ -43,6 +43,8 @@ export function createWizard(width, height) {
   return {
     x: width * 0.5,
     y: height * 0.65,
+    vx: 0,
+    vy: 0,
     radius: CONFIG.wizard.radius,
     speed: CONFIG.wizard.speed,
     health: CONFIG.wizard.maxHealth,
@@ -57,7 +59,7 @@ export function createWizard(width, height) {
 }
 
 /**
- * Update wizard movement, mana regeneration, and bounds.
+ * Update wizard smooth velocity-based movement, mana regeneration, and bounds.
  */
 export function updateWizard(wizard, input, dt, bounds) {
   let moveX = 0;
@@ -68,14 +70,25 @@ export function updateWizard(wizard, input, dt, bounds) {
   if (input.keys.has("KeyA") || input.keys.has("ArrowLeft")) moveX -= 1;
   if (input.keys.has("KeyD") || input.keys.has("ArrowRight")) moveX += 1;
 
+  let targetVx = 0;
+  let targetVy = 0;
+
   if (moveX !== 0 || moveY !== 0) {
     const len = Math.hypot(moveX, moveY);
-    wizard.x += (moveX / len) * wizard.speed * dt;
-    wizard.y += (moveY / len) * wizard.speed * dt;
+    targetVx = (moveX / len) * wizard.speed;
+    targetVy = (moveY / len) * wizard.speed;
     wizard.bobPhase += dt * 9;
   } else {
     wizard.bobPhase += dt * 2.5;
   }
+
+  // Smooth acceleration and deceleration
+  const smoothing = 1 - Math.exp(-14 * dt);
+  wizard.vx += (targetVx - wizard.vx) * smoothing;
+  wizard.vy += (targetVy - wizard.vy) * smoothing;
+
+  wizard.x += wizard.vx * dt;
+  wizard.y += wizard.vy * dt;
 
   const margin = wizard.radius + 10;
   wizard.x = clamp(wizard.x, margin, bounds.width - margin);

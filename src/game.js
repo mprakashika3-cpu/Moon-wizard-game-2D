@@ -228,6 +228,9 @@ function bindEvents() {
   window.addEventListener("resize", handleResize);
 
   window.addEventListener("keydown", (e) => {
+    if (e.code.startsWith("Arrow")) {
+      e.preventDefault();
+    }
     state.input.keys.add(e.code);
   });
 
