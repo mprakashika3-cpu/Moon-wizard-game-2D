@@ -822,18 +822,50 @@ export function createBoss(width, height) {
     health: 300,
     maxHealth: 300,
     hurtFlash: 0,
+    attackTimer: 2.2,
+    warnTimer: 0,
+    readyToFire: false,
     defeated: false,
   };
 }
 
 /**
- * Animate the Guardian Boss in a smooth hovering figure-8 patrol.
+ * Animate the Guardian Boss and manage its attack warning/cooldown cycle.
  */
 export function updateBoss(boss, time, dt) {
   if (!boss || boss.defeated) return;
   boss.x = boss.baseX + Math.sin(time * 1.1) * 140;
   boss.y = boss.baseY + Math.sin(time * 2.2) * 38;
   boss.hurtFlash = Math.max(0, boss.hurtFlash - dt * 4);
+
+  boss.attackTimer -= dt;
+  boss.warnTimer = boss.attackTimer <= 0.65 && boss.attackTimer > 0 ? boss.attackTimer : 0;
+
+  if (boss.attackTimer <= 0) {
+    boss.attackTimer = 2.4;
+    boss.readyToFire = true;
+  }
+}
+
+/**
+ * Create a 3-bolt spread of magical guardian projectiles aimed at the wizard.
+ */
+export function createBossBolts(boss, wizard) {
+  const baseAngle = Math.atan2(wizard.y - boss.y, wizard.x - boss.x);
+  const spreads = [-0.24, 0, 0.24];
+  const speed = 260;
+
+  return spreads.map((offset) => {
+    const angle = baseAngle + offset;
+    return {
+      x: boss.x,
+      y: boss.y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      radius: 7,
+      life: 3.2,
+    };
+  });
 }
 
 /**

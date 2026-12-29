@@ -2,6 +2,7 @@ import { CONFIG } from "./config.js";
 import { circleCollision, resizeCanvas } from "./utils.js";
 import {
   createBoss,
+  createBossBolts,
   createCheckpoints,
   createCrystals,
   createExitPortal,
@@ -22,6 +23,7 @@ import {
 import {
   drawBolts,
   drawBoss,
+  drawBossBolts,
   drawCastleEnvironment,
   drawCheckpoints,
   drawCrystals,
@@ -72,6 +74,7 @@ const state = {
   activeCheckpoint: null,
   obstacles: [],
   boss: null,
+  bossBolts: [],
   exitPortal: null,
   wizard: null,
   bolts: [],
@@ -98,6 +101,7 @@ function loadLevel(level) {
   state.level = level;
   state.timeLeft = 60;
   state.bolts = [];
+  state.bossBolts = [];
   state.wisps = [];
   state.moonlightPulse = null;
   state.platforms = createPlatforms(state.width, state.height, level);
@@ -226,6 +230,34 @@ function update(dt) {
   updatePlatforms(state.platforms, state.time, dt);
   updateObstacles(state.obstacles, state.time, dt);
   updateBoss(state.boss, state.time, dt);
+  if (state.boss && state.boss.readyToFire) {
+    state.boss.readyToFire = false;
+    state.bossBolts.push(...createBossBolts(state.boss, state.wizard));
+  }
+
+  // Update guardian projectiles & check player collision
+  for (let i = state.bossBolts.length - 1; i >= 0; i--) {
+    const bBolt = state.bossBolts[i];
+    bBolt.x += bBolt.vx * dt;
+    bBolt.y += bBolt.vy * dt;
+    bBolt.life -= dt;
+
+    if (bBolt.life <= 0) {
+      state.bossBolts.splice(i, 1);
+      continue;
+    }
+
+    if (state.wizard.invulnTimer <= 0 && circleCollision(bBolt, state.wizard)) {
+      state.bossBolts.splice(i, 1);
+      state.particles.push(...createParticles(state.wizard.x, state.wizard.y, "#ff4d79", 16));
+      state.wizard.health = Math.max(0, state.wizard.health - 20);
+      if (state.wizard.health <= 0) {
+        endGame();
+        return;
+      }
+      respawnWizard(state.wizard, state.width, state.height, state.activeCheckpoint);
+    }
+  }
 
   updateWizard(
     state.wizard,
@@ -399,6 +431,7 @@ function render() {
   drawCrystals(ctx, state.crystals, state.time);
   drawObstacles(ctx, state.obstacles, state.time);
   drawBoss(ctx, state.boss, state.time);
+  drawBossBolts(ctx, state.bossBolts);
   drawExitPortal(ctx, state.exitPortal, state.time);
   drawMoonlightPulse(ctx, state.moonlightPulse);
   drawParticles(ctx, state.particles);

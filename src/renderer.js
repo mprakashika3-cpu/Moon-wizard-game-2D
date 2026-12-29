@@ -398,6 +398,22 @@ export function drawMoonlightPulse(ctx, pulse) {
 }
 
 /**
+ * Draw magical projectiles fired by the Guardian Boss.
+ */
+export function drawBossBolts(ctx, bossBolts) {
+  for (const bolt of bossBolts) {
+    ctx.save();
+    ctx.shadowColor = "#ff4d79";
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = "#ff85a6";
+    ctx.beginPath();
+    ctx.arc(bolt.x, bolt.y, bolt.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+/**
  * Draw collectible lunar crystals with floating bob and pulse animation.
  */
 export function drawCrystals(ctx, crystals, time = 0) {
@@ -497,6 +513,22 @@ export function drawExitPortal(ctx, portal, time = 0) {
 }
 
 /**
+ * Draw magical projectiles fired by the Guardian Boss.
+ */
+export function drawBossBolts(ctx, bossBolts) {
+  for (const bolt of bossBolts) {
+    ctx.save();
+    ctx.shadowColor = "#ff4d79";
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = "#ff85a6";
+    ctx.beginPath();
+    ctx.arc(bolt.x, bolt.y, bolt.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+/**
  * Draw the Level 4 Shadow Moon Guardian Boss with animations and health bar.
  */
 export function drawBoss(ctx, boss, time = 0) {
@@ -538,6 +570,16 @@ export function drawBoss(ctx, boss, time = 0) {
   ctx.arc(11, -4, 4.5, 0, Math.PI * 2);
   ctx.fill();
 
+  // Attack warning ring
+  if (boss.warnTimer > 0) {
+    const warnPulse = 1 + 0.25 * Math.sin(time * 28);
+    ctx.strokeStyle = "rgba(255, 77, 121, 0.9)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, (boss.radius + 14) * warnPulse, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
   // Boss health bar
   const barW = 76;
   const barH = 7;
@@ -548,6 +590,22 @@ export function drawBoss(ctx, boss, time = 0) {
   ctx.fillRect(-barW / 2, -boss.radius - 22, barW * ratio, barH);
 
   ctx.restore();
+}
+
+/**
+ * Draw magical projectiles fired by the Guardian Boss.
+ */
+export function drawBossBolts(ctx, bossBolts) {
+  for (const bolt of bossBolts) {
+    ctx.save();
+    ctx.shadowColor = "#ff4d79";
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = "#ff85a6";
+    ctx.beginPath();
+    ctx.arc(bolt.x, bolt.y, bolt.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
 }
 
 /**
@@ -749,6 +807,22 @@ export function drawWizard(ctx, wizard, time = 0) {
   ctx.restore();
 
   ctx.restore();
+}
+
+/**
+ * Draw magical projectiles fired by the Guardian Boss.
+ */
+export function drawBossBolts(ctx, bossBolts) {
+  for (const bolt of bossBolts) {
+    ctx.save();
+    ctx.shadowColor = "#ff4d79";
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = "#ff85a6";
+    ctx.beginPath();
+    ctx.arc(bolt.x, bolt.y, bolt.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
 }
 
 /**
