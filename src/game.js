@@ -229,7 +229,7 @@ function update(dt) {
       crystal.collected = true;
       state.crystalCount += 1;
       state.score += 100;
-      state.wizard.mana = Math.min(state.wizard.maxMana, state.wizard.mana + 15);
+      state.wizard.mana = Math.min(state.wizard.maxMana, state.wizard.mana + 35);
       state.particles.push(...createParticles(crystal.x, crystal.y, "#a8f3ff", 12));
     }
   }

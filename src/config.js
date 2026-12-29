@@ -11,7 +11,7 @@ export const CONFIG = {
     jumpVelocity: -560,
     maxHealth: 100,
     maxMana: 100,
-    manaRegen: 22,
+    manaRegen: 6,
     castCost: 14,
     castCooldown: 0.18,
   },
