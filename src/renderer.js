@@ -467,11 +467,53 @@ export function drawExitPortal(ctx, portal, time = 0) {
 }
 
 /**
- * Draw moving magical obstacle orbs with a spinning arcane core.
+ * Draw moving magical obstacle orbs, rotating traps, and energy barriers.
  */
 export function drawObstacles(ctx, obstacles, time = 0) {
   for (const obs of obstacles) {
     ctx.save();
+
+    if (obs.type === "barrier") {
+      const pulse = 0.75 + 0.25 * Math.sin(time * 8);
+      ctx.shadowColor = "#ff4d79";
+      ctx.shadowBlur = 18 * pulse;
+      ctx.fillStyle = "rgba(255, 77, 121, 0.85)";
+      ctx.beginPath();
+      ctx.roundRect(obs.x - obs.width / 2, obs.y - obs.height / 2, obs.width, obs.height, 6);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffe6ee";
+      ctx.fillRect(obs.x - 2, obs.y - obs.height / 2 + 4, 4, obs.height - 8);
+      ctx.restore();
+      continue;
+    }
+
+    if (obs.type === "trap") {
+      ctx.translate(obs.x, obs.y);
+      ctx.rotate(obs.angle);
+      ctx.shadowColor = "#ff6b8b";
+      ctx.shadowBlur = 16;
+
+      // 4-pointed rotating arcane blades
+      ctx.fillStyle = "#ff4d79";
+      for (let i = 0; i < 4; i++) {
+        ctx.rotate(Math.PI / 2);
+        ctx.beginPath();
+        ctx.moveTo(0, -obs.radius);
+        ctx.lineTo(5, -4);
+        ctx.lineTo(-5, -4);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.fillStyle = "#ffe0eb";
+      ctx.beginPath();
+      ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      continue;
+    }
+
     ctx.translate(obs.x, obs.y);
 
     ctx.shadowColor = "#ff4d79";

@@ -213,7 +213,7 @@ function update(dt) {
   }
 
   updatePlatforms(state.platforms, state.time, dt);
-  updateObstacles(state.obstacles, state.time);
+  updateObstacles(state.obstacles, state.time, dt);
 
   updateWizard(
     state.wizard,
@@ -247,10 +247,21 @@ function update(dt) {
     return;
   }
 
-  // Check moving obstacle collisions & respawn
+  // Check moving obstacle, rotating trap & energy barrier collisions
   if (state.wizard.invulnTimer <= 0) {
     for (const obs of state.obstacles) {
-      if (circleCollision(state.wizard, obs)) {
+      let hit = false;
+      if (obs.type === "barrier") {
+        const halfW = obs.width * 0.5;
+        const halfH = obs.height * 0.5;
+        const closestX = Math.max(obs.x - halfW, Math.min(state.wizard.x, obs.x + halfW));
+        const closestY = Math.max(obs.y - halfH, Math.min(state.wizard.y, obs.y + halfH));
+        hit = Math.hypot(state.wizard.x - closestX, state.wizard.y - closestY) < state.wizard.radius;
+      } else {
+        hit = circleCollision(state.wizard, obs);
+      }
+
+      if (hit) {
         state.particles.push(...createParticles(state.wizard.x, state.wizard.y, "#ff4d79", 18));
         state.wizard.health = Math.max(0, state.wizard.health - 25);
         if (state.wizard.health <= 0) {

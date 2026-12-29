@@ -386,12 +386,13 @@ export function respawnWizard(wizard, width, height) {
 }
 
 /**
- * Create moving magical obstacles (arcane hazard orbs).
+ * Create moving magical obstacles, rotating traps, and energy barriers.
  */
 export function createObstacles(width, height) {
   const groundY = height * CONFIG.world.groundRatio;
   return [
     {
+      type: "orb",
       x: width * 0.32,
       y: groundY - 75,
       baseX: width * 0.32,
@@ -403,39 +404,47 @@ export function createObstacles(width, height) {
       phase: 0,
     },
     {
+      type: "trap",
       x: width * 0.56,
       y: groundY - 165,
       baseX: width * 0.56,
       baseY: groundY - 165,
-      radius: 14,
+      radius: 20,
+      angle: 0,
+      rotSpeed: 3.4,
       axis: "y",
-      range: 55,
-      speed: 2.3,
+      range: 45,
+      speed: 2.0,
       phase: 1.5,
     },
     {
-      x: width * 0.4,
-      y: groundY - 235,
-      baseX: width * 0.4,
-      baseY: groundY - 235,
-      radius: 13,
+      type: "barrier",
+      x: width * 0.44,
+      y: groundY - 245,
+      baseX: width * 0.44,
+      baseY: groundY - 245,
+      width: 12,
+      height: 68,
       axis: "x",
-      range: 110,
-      speed: 2.7,
+      range: 105,
+      speed: 2.4,
       phase: 0.7,
     },
   ];
 }
 
 /**
- * Smoothly animate moving magical obstacles.
+ * Smoothly animate moving orbs, rotating traps, and energy barriers.
  */
-export function updateObstacles(obstacles, time) {
+export function updateObstacles(obstacles, time, dt = 0.016) {
   for (const obs of obstacles) {
     if (obs.axis === "x") {
       obs.x = obs.baseX + Math.sin(time * obs.speed + obs.phase) * obs.range;
-    } else {
+    } else if (obs.axis === "y") {
       obs.y = obs.baseY + Math.sin(time * obs.speed + obs.phase) * obs.range;
+    }
+    if (obs.type === "trap") {
+      obs.angle += obs.rotSpeed * dt;
     }
   }
 }
