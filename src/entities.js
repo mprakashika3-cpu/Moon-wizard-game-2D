@@ -809,6 +809,34 @@ export function updateObstacles(obstacles, time, dt = 0.016) {
 }
 
 /**
+ * Create the Level 4 Shadow Moon Guardian Boss.
+ */
+export function createBoss(width, height) {
+  const groundY = height * CONFIG.world.groundRatio;
+  return {
+    x: width * 0.5,
+    y: groundY - 210,
+    baseX: width * 0.5,
+    baseY: groundY - 210,
+    radius: 34,
+    health: 300,
+    maxHealth: 300,
+    hurtFlash: 0,
+    defeated: false,
+  };
+}
+
+/**
+ * Animate the Guardian Boss in a smooth hovering figure-8 patrol.
+ */
+export function updateBoss(boss, time, dt) {
+  if (!boss || boss.defeated) return;
+  boss.x = boss.baseX + Math.sin(time * 1.1) * 140;
+  boss.y = boss.baseY + Math.sin(time * 2.2) * 38;
+  boss.hurtFlash = Math.max(0, boss.hurtFlash - dt * 4);
+}
+
+/**
  * Update wizard horizontal movement, jumping, gravity, and platform landing.
  */
 export function updateWizard(wizard, input, dt, bounds, platforms = []) {

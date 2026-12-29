@@ -1,6 +1,7 @@
 import { CONFIG } from "./config.js";
 import { circleCollision, resizeCanvas } from "./utils.js";
 import {
+  createBoss,
   createCheckpoints,
   createCrystals,
   createExitPortal,
@@ -13,12 +14,14 @@ import {
   createStars,
   createWizard,
   respawnWizard,
+  updateBoss,
   updateObstacles,
   updatePlatforms,
   updateWizard,
 } from "./entities.js";
 import {
   drawBolts,
+  drawBoss,
   drawCastleEnvironment,
   drawCheckpoints,
   drawCrystals,
@@ -68,6 +71,7 @@ const state = {
   checkpoints: [],
   activeCheckpoint: null,
   obstacles: [],
+  boss: null,
   exitPortal: null,
   wizard: null,
   bolts: [],
@@ -101,6 +105,7 @@ function loadLevel(level) {
   state.checkpoints = createCheckpoints(state.width, state.height, level);
   state.activeCheckpoint = null;
   state.obstacles = createObstacles(state.width, state.height, level);
+  state.boss = level >= 4 ? createBoss(state.width, state.height) : null;
   state.exitPortal = createExitPortal(state.width, state.height, level);
   state.wizard = createWizard(state.width, state.height);
   syncHud();
@@ -220,6 +225,7 @@ function update(dt) {
 
   updatePlatforms(state.platforms, state.time, dt);
   updateObstacles(state.obstacles, state.time, dt);
+  updateBoss(state.boss, state.time, dt);
 
   updateWizard(
     state.wizard,
@@ -316,6 +322,21 @@ function update(dt) {
       bolt.y > state.height + 20
     ) {
       state.bolts.splice(i, 1);
+      continue;
+    }
+
+    // Hit Guardian Boss
+    if (state.boss && !state.boss.defeated && circleCollision(bolt, state.boss)) {
+      state.boss.health = Math.max(0, state.boss.health - 25);
+      state.boss.hurtFlash = 1;
+      state.particles.push(...createParticles(bolt.x, bolt.y, "#b388ff", 10));
+      state.bolts.splice(i, 1);
+
+      if (state.boss.health <= 0) {
+        state.boss.defeated = true;
+        state.score += 500;
+        state.particles.push(...createParticles(state.boss.x, state.boss.y, "#7ce8ff", 32));
+      }
     }
   }
 
@@ -377,6 +398,7 @@ function render() {
   drawCheckpoints(ctx, state.checkpoints, state.time);
   drawCrystals(ctx, state.crystals, state.time);
   drawObstacles(ctx, state.obstacles, state.time);
+  drawBoss(ctx, state.boss, state.time);
   drawExitPortal(ctx, state.exitPortal, state.time);
   drawMoonlightPulse(ctx, state.moonlightPulse);
   drawParticles(ctx, state.particles);

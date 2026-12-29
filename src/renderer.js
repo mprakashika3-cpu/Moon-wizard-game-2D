@@ -497,6 +497,60 @@ export function drawExitPortal(ctx, portal, time = 0) {
 }
 
 /**
+ * Draw the Level 4 Shadow Moon Guardian Boss with animations and health bar.
+ */
+export function drawBoss(ctx, boss, time = 0) {
+  if (!boss || boss.defeated) return;
+
+  ctx.save();
+  ctx.translate(boss.x, boss.y);
+
+  const pulse = 1 + 0.08 * Math.sin(time * 4);
+  const aura = ctx.createRadialGradient(0, 0, 8, 0, 0, boss.radius * 2.1 * pulse);
+  aura.addColorStop(0, boss.hurtFlash > 0 ? "rgba(255, 255, 255, 0.7)" : "rgba(179, 136, 255, 0.45)");
+  aura.addColorStop(1, "rgba(74, 31, 140, 0)");
+  ctx.fillStyle = aura;
+  ctx.beginPath();
+  ctx.arc(0, 0, boss.radius * 2.1 * pulse, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Boss body
+  ctx.fillStyle = boss.hurtFlash > 0 ? "#ffffff" : "#2b124c";
+  ctx.beginPath();
+  ctx.arc(0, 0, boss.radius, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Spectral horns
+  ctx.fillStyle = "#b388ff";
+  ctx.beginPath();
+  ctx.moveTo(-22, -16);
+  ctx.lineTo(-34, -40);
+  ctx.lineTo(-10, -26);
+  ctx.moveTo(22, -16);
+  ctx.lineTo(34, -40);
+  ctx.lineTo(10, -26);
+  ctx.fill();
+
+  // Glowing eyes
+  ctx.fillStyle = "#ff4d79";
+  ctx.beginPath();
+  ctx.arc(-11, -4, 4.5, 0, Math.PI * 2);
+  ctx.arc(11, -4, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Boss health bar
+  const barW = 76;
+  const barH = 7;
+  const ratio = Math.max(0, boss.health / boss.maxHealth);
+  ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+  ctx.fillRect(-barW / 2, -boss.radius - 22, barW, barH);
+  ctx.fillStyle = "#ff4d79";
+  ctx.fillRect(-barW / 2, -boss.radius - 22, barW * ratio, barH);
+
+  ctx.restore();
+}
+
+/**
  * Draw moving magical obstacle orbs, rotating traps, and energy barriers.
  */
 export function drawObstacles(ctx, obstacles, time = 0) {
