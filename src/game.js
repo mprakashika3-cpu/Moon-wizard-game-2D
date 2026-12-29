@@ -111,17 +111,29 @@ function winGame() {
 
 function activateMoonlight() {
   const wizard = state.wizard;
-  if (!state.running || !wizard || wizard.mana < 22) return;
+  if (!state.running || !wizard || wizard.mana < CONFIG.moonlight.cost) return;
 
-  wizard.mana -= 22;
-  state.moonlightTimer = 5.0;
+  wizard.mana -= CONFIG.moonlight.cost;
   state.moonlightPulse = {
     x: wizard.x,
     y: wizard.y,
     radius: wizard.radius,
+    maxRadius: CONFIG.moonlight.range,
     alpha: 0.95,
   };
   state.particles.push(...createParticles(wizard.x, wizard.y, "#9ef0ff", 16));
+
+  // Reveal all hidden platforms within activation range
+  for (const plat of state.platforms) {
+    if (!plat.hidden) continue;
+    const centerX = plat.x + plat.width * 0.5;
+    const centerY = plat.y + plat.height * 0.5;
+    const dist = Math.hypot(centerX - wizard.x, centerY - wizard.y);
+    if (dist <= CONFIG.moonlight.range) {
+      plat.revealTimer = CONFIG.moonlight.duration;
+      state.particles.push(...createParticles(centerX, centerY, "#d8b4ff", 10));
+    }
+  }
 }
 
 function tryCastBolt() {
@@ -152,18 +164,21 @@ function update(dt) {
 
   if (!state.running) return;
 
-  // Update Moonlight reveal timer & platform fade
-  if (state.moonlightTimer > 0) {
-    state.moonlightTimer = Math.max(0, state.moonlightTimer - dt);
-  }
+  // Update per-platform Moonlight reveal timers & fade
   for (const plat of state.platforms) {
     if (plat.hidden) {
-      const targetAlpha = state.moonlightTimer > 0 ? 1 : 0;
+      if (plat.revealTimer > 0) {
+        plat.revealTimer = Math.max(0, plat.revealTimer - dt);
+      }
+      const targetAlpha = plat.revealTimer > 0 ? 1 : 0;
       plat.revealAlpha += (targetAlpha - plat.revealAlpha) * Math.min(1, dt * 6);
     }
   }
   if (state.moonlightPulse) {
-    state.moonlightPulse.radius += 520 * dt;
+    state.moonlightPulse.radius = Math.min(
+      state.moonlightPulse.maxRadius,
+      state.moonlightPulse.radius + 580 * dt
+    );
     state.moonlightPulse.alpha = Math.max(0, state.moonlightPulse.alpha - dt * 1.4);
   }
 

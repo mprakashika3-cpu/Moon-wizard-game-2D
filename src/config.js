@@ -15,6 +15,11 @@ export const CONFIG = {
     castCost: 14,
     castCooldown: 0.18,
   },
+  moonlight: {
+    cost: 22,
+    duration: 5.0,
+    range: 340,
+  },
   bolt: {
     radius: 6,
     speed: 560,
