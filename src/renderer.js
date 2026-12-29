@@ -268,19 +268,69 @@ export function drawCastleEnvironment(ctx, width, height, time = 0) {
     ctx.restore();
   }
 
-  // 3. Fantasy ground decorations: glowing arcane crystals
-  const crystals = [width * 0.08, width * 0.92];
-  for (const cx of crystals) {
+  // 3. Enhanced Crystal Forest: glowing multi-faceted crystal clusters & floating runes
+  const crystalClusters = [
+    { x: width * 0.06, scale: 1.0, color: "#7ce8ff", phase: 0 },
+    { x: width * 0.22, scale: 0.75, color: "#b388ff", phase: 1.4 },
+    { x: width * 0.79, scale: 0.8, color: "#b388ff", phase: 2.6 },
+    { x: width * 0.94, scale: 1.05, color: "#7ce8ff", phase: 0.9 },
+  ];
+
+  for (const cluster of crystalClusters) {
+    const pulse = 0.75 + 0.25 * Math.sin(time * 2.8 + cluster.phase);
+    const baseY = horizonY + 8;
+
     ctx.save();
-    ctx.shadowColor = "#7ce8ff";
-    ctx.shadowBlur = 12;
-    ctx.fillStyle = "#9ef0ff";
+    ctx.translate(cluster.x, baseY);
+    ctx.scale(cluster.scale, cluster.scale);
+
+    // Soft ambient crystal glow
+    const glow = ctx.createRadialGradient(0, -12, 2, 0, -12, 34 * pulse);
+    glow.addColorStop(0, cluster.color === "#7ce8ff" ? "rgba(124, 232, 255, 0.32)" : "rgba(179, 136, 255, 0.32)");
+    glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.moveTo(cx, horizonY - 22);
-    ctx.lineTo(cx + 6, horizonY + 4);
-    ctx.lineTo(cx - 6, horizonY + 4);
+    ctx.arc(0, -12, 34 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Main center crystal shard
+    ctx.shadowColor = cluster.color;
+    ctx.shadowBlur = 12 * pulse;
+    ctx.fillStyle = cluster.color;
+    ctx.beginPath();
+    ctx.moveTo(0, -28);
+    ctx.lineTo(7, -6);
+    ctx.lineTo(4, 4);
+    ctx.lineTo(-4, 4);
+    ctx.lineTo(-7, -6);
     ctx.closePath();
     ctx.fill();
+
+    // Side crystal shards
+    ctx.globalAlpha = 0.82;
+    ctx.beginPath();
+    ctx.moveTo(-11, -17);
+    ctx.lineTo(-4, -2);
+    ctx.lineTo(-8, 4);
+    ctx.lineTo(-14, 2);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(12, -19);
+    ctx.lineTo(15, 2);
+    ctx.lineTo(7, 4);
+    ctx.lineTo(5, -4);
+    ctx.closePath();
+    ctx.fill();
+
+    // Floating arcane spore above cluster
+    const sporeY = -38 + Math.sin(time * 2.2 + cluster.phase) * 5;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(Math.cos(time * 1.5 + cluster.phase) * 5, sporeY, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
     ctx.restore();
   }
 }
