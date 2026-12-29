@@ -4,11 +4,14 @@ import {
   createExitPortal,
   createFireflies,
   createMoonBolt,
+  createObstacles,
   createParticles,
   createPlatforms,
   createShadowWisp,
   createStars,
   createWizard,
+  respawnWizard,
+  updateObstacles,
   updatePlatforms,
   updateWizard,
 } from "./entities.js";
@@ -19,6 +22,7 @@ import {
   drawLandscape,
   drawMoonlightPulse,
   drawMoonlitSky,
+  drawObstacles,
   drawParticles,
   drawPlatforms,
   drawWisps,
@@ -51,6 +55,7 @@ const state = {
   stars: [],
   fireflies: [],
   platforms: [],
+  obstacles: [],
   exitPortal: null,
   wizard: null,
   bolts: [],
@@ -81,6 +86,7 @@ function resetWorld() {
   state.wisps = [];
   state.particles = [];
   state.platforms = createPlatforms(state.width, state.height);
+  state.obstacles = createObstacles(state.width, state.height);
   state.exitPortal = createExitPortal(state.width, state.height);
   state.wizard = createWizard(state.width, state.height);
   syncHud();
@@ -183,6 +189,7 @@ function update(dt) {
   }
 
   updatePlatforms(state.platforms, state.time);
+  updateObstacles(state.obstacles, state.time);
 
   updateWizard(
     state.wizard,
@@ -196,6 +203,22 @@ function update(dt) {
   if (state.exitPortal && circleCollision(state.wizard, state.exitPortal)) {
     winGame();
     return;
+  }
+
+  // Check moving obstacle collisions & respawn
+  if (state.wizard.invulnTimer <= 0) {
+    for (const obs of state.obstacles) {
+      if (circleCollision(state.wizard, obs)) {
+        state.particles.push(...createParticles(state.wizard.x, state.wizard.y, "#ff4d79", 18));
+        state.wizard.health = Math.max(0, state.wizard.health - 25);
+        if (state.wizard.health <= 0) {
+          endGame();
+          return;
+        }
+        respawnWizard(state.wizard, state.width, state.height);
+        break;
+      }
+    }
   }
 
   if (state.input.pointer.down) {
@@ -283,6 +306,7 @@ function render() {
   drawLandscape(ctx, state.width, state.height, state.fireflies, state.time);
   drawCastleEnvironment(ctx, state.width, state.height, state.time);
   drawPlatforms(ctx, state.platforms, state.time);
+  drawObstacles(ctx, state.obstacles, state.time);
   drawExitPortal(ctx, state.exitPortal, state.time);
   drawMoonlightPulse(ctx, state.moonlightPulse);
   drawParticles(ctx, state.particles);
@@ -310,6 +334,7 @@ function handleResize() {
   state.stars = createStars(state.width, state.height);
   state.fireflies = createFireflies(state.width, state.height);
   state.platforms = createPlatforms(state.width, state.height);
+  state.obstacles = createObstacles(state.width, state.height);
   state.exitPortal = createExitPortal(state.width, state.height);
 }
 

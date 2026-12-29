@@ -365,9 +365,46 @@ export function drawExitPortal(ctx, portal, time = 0) {
 }
 
 /**
+ * Draw moving magical obstacle orbs with a spinning arcane core.
+ */
+export function drawObstacles(ctx, obstacles, time = 0) {
+  for (const obs of obstacles) {
+    ctx.save();
+    ctx.translate(obs.x, obs.y);
+
+    ctx.shadowColor = "#ff4d79";
+    ctx.shadowBlur = 16;
+
+    const grad = ctx.createRadialGradient(0, 0, 2, 0, 0, obs.radius);
+    grad.addColorStop(0, "#ffe0eb");
+    grad.addColorStop(0.55, "#ff4d79");
+    grad.addColorStop(1, "#5c1130");
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, obs.radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Spinning arcane ring
+    ctx.rotate(time * 3.5);
+    ctx.strokeStyle = "rgba(255, 180, 200, 0.85)";
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.arc(0, 0, obs.radius + 4, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+}
+
+/**
  * Draw the Moon Wizard with a magical robe, pointed hat, glowing staff, and idle animation.
  */
 export function drawWizard(ctx, wizard, time = 0) {
+  if (wizard.invulnTimer > 0 && Math.floor(time * 14) % 2 === 0) {
+    return;
+  }
   const bob = Math.sin(wizard.bobPhase) * 3.5;
   const sway = Math.sin(wizard.bobPhase * 0.5) * 1.5;
   const crystalPulse = 1 + 0.18 * Math.sin(time * 4.5);

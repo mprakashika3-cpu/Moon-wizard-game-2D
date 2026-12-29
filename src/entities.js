@@ -157,7 +157,66 @@ export function createWizard(width, height) {
     castTimer: 0,
     bobPhase: 0,
     hurtFlash: 0,
+    invulnTimer: 0,
   };
+}
+
+/**
+ * Respawn the wizard at the safe starting position with brief invulnerability.
+ */
+export function respawnWizard(wizard, width, height) {
+  const groundY = height * CONFIG.world.groundRatio;
+  wizard.x = width * 0.5;
+  wizard.y = groundY - wizard.radius;
+  wizard.vx = 0;
+  wizard.vy = 0;
+  wizard.grounded = true;
+  wizard.hurtFlash = 1;
+  wizard.invulnTimer = 1.4;
+}
+
+/**
+ * Create moving magical obstacles (arcane hazard orbs).
+ */
+export function createObstacles(width, height) {
+  const groundY = height * CONFIG.world.groundRatio;
+  return [
+    {
+      x: width * 0.32,
+      y: groundY - 75,
+      baseX: width * 0.32,
+      baseY: groundY - 75,
+      radius: 14,
+      axis: "x",
+      range: 90,
+      speed: 2.1,
+      phase: 0,
+    },
+    {
+      x: width * 0.56,
+      y: groundY - 165,
+      baseX: width * 0.56,
+      baseY: groundY - 165,
+      radius: 14,
+      axis: "y",
+      range: 55,
+      speed: 2.3,
+      phase: 1.5,
+    },
+  ];
+}
+
+/**
+ * Smoothly animate moving magical obstacles.
+ */
+export function updateObstacles(obstacles, time) {
+  for (const obs of obstacles) {
+    if (obs.axis === "x") {
+      obs.x = obs.baseX + Math.sin(time * obs.speed + obs.phase) * obs.range;
+    } else {
+      obs.y = obs.baseY + Math.sin(time * obs.speed + obs.phase) * obs.range;
+    }
+  }
 }
 
 /**
@@ -228,6 +287,7 @@ export function updateWizard(wizard, input, dt, bounds, platforms = []) {
   wizard.mana = Math.min(wizard.maxMana, wizard.mana + CONFIG.wizard.manaRegen * dt);
   wizard.castTimer = Math.max(0, wizard.castTimer - dt);
   wizard.hurtFlash = Math.max(0, wizard.hurtFlash - dt * 3);
+  wizard.invulnTimer = Math.max(0, wizard.invulnTimer - dt);
 }
 
 /**
