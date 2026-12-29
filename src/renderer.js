@@ -435,6 +435,34 @@ export function drawCrystals(ctx, crystals, time = 0) {
 }
 
 /**
+ * Draw moonlit checkpoint lanterns.
+ */
+export function drawCheckpoints(ctx, checkpoints, time = 0) {
+  for (const cp of checkpoints) {
+    ctx.save();
+    ctx.translate(cp.x, cp.y);
+
+    const active = cp.activated;
+    const pulse = active ? 1 + 0.14 * Math.sin(time * 5) : 1;
+
+    ctx.shadowColor = active ? "#7ce8ff" : "rgba(158, 179, 214, 0.35)";
+    ctx.shadowBlur = active ? 18 * pulse : 8;
+
+    // Lantern pillar
+    ctx.fillStyle = "#1c2a54";
+    ctx.fillRect(-3, -6, 6, 22);
+
+    // Glowing crystal top
+    ctx.fillStyle = active ? "#9ef0ff" : "#5e729c";
+    ctx.beginPath();
+    ctx.arc(0, -10, 7 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+}
+
+/**
  * Draw the swirling Level 1 Moonlight Exit Portal.
  */
 export function drawExitPortal(ctx, portal, time = 0) {

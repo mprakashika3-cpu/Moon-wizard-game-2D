@@ -1,6 +1,7 @@
 import { CONFIG } from "./config.js";
 import { circleCollision, resizeCanvas } from "./utils.js";
 import {
+  createCheckpoints,
   createCrystals,
   createExitPortal,
   createFireflies,
@@ -19,6 +20,7 @@ import {
 import {
   drawBolts,
   drawCastleEnvironment,
+  drawCheckpoints,
   drawCrystals,
   drawExitPortal,
   drawLandscape,
@@ -63,6 +65,8 @@ const state = {
   fireflies: [],
   platforms: [],
   crystals: [],
+  checkpoints: [],
+  activeCheckpoint: null,
   obstacles: [],
   exitPortal: null,
   wizard: null,
@@ -94,6 +98,8 @@ function loadLevel(level) {
   state.moonlightPulse = null;
   state.platforms = createPlatforms(state.width, state.height, level);
   state.crystals = createCrystals(state.width, state.height, level);
+  state.checkpoints = createCheckpoints(state.width, state.height, level);
+  state.activeCheckpoint = null;
   state.obstacles = createObstacles(state.width, state.height);
   state.exitPortal = createExitPortal(state.width, state.height, level);
   state.wizard = createWizard(state.width, state.height);
@@ -223,6 +229,15 @@ function update(dt) {
     state.platforms
   );
 
+  // Checkpoints activation
+  for (const cp of state.checkpoints) {
+    if (!cp.activated && circleCollision(state.wizard, cp)) {
+      cp.activated = true;
+      state.activeCheckpoint = cp;
+      state.particles.push(...createParticles(cp.x, cp.y, "#7ce8ff", 16));
+    }
+  }
+
   // Check collectible crystals (+100 pts)
   for (const crystal of state.crystals) {
     if (!crystal.collected && circleCollision(state.wizard, crystal)) {
@@ -268,7 +283,7 @@ function update(dt) {
           endGame();
           return;
         }
-        respawnWizard(state.wizard, state.width, state.height);
+        respawnWizard(state.wizard, state.width, state.height, state.activeCheckpoint);
         break;
       }
     }
@@ -359,6 +374,7 @@ function render() {
   drawLandscape(ctx, state.width, state.height, state.fireflies, state.time);
   drawCastleEnvironment(ctx, state.width, state.height, state.time);
   drawPlatforms(ctx, state.platforms, state.time);
+  drawCheckpoints(ctx, state.checkpoints, state.time);
   drawCrystals(ctx, state.crystals, state.time);
   drawObstacles(ctx, state.obstacles, state.time);
   drawExitPortal(ctx, state.exitPortal, state.time);
@@ -389,6 +405,8 @@ function handleResize() {
   state.fireflies = createFireflies(state.width, state.height);
   state.platforms = createPlatforms(state.width, state.height, state.level);
   state.crystals = createCrystals(state.width, state.height, state.level);
+  state.checkpoints = createCheckpoints(state.width, state.height, state.level);
+  state.activeCheckpoint = null;
   state.obstacles = createObstacles(state.width, state.height);
   state.exitPortal = createExitPortal(state.width, state.height, state.level);
 }

@@ -372,12 +372,26 @@ export function createWizard(width, height) {
 }
 
 /**
- * Respawn the wizard at the safe starting position with brief invulnerability.
+ * Create mid-level moonlit checkpoints.
  */
-export function respawnWizard(wizard, width, height) {
+export function createCheckpoints(width, height, level = 1) {
   const groundY = height * CONFIG.world.groundRatio;
-  wizard.x = width * 0.5;
-  wizard.y = groundY - wizard.radius;
+  if (level === 2) {
+    return [{ x: width * 0.42, y: groundY - 195, radius: 18, activated: false }];
+  }
+  if (level >= 3) {
+    return [{ x: width * 0.48, y: groundY - 220, radius: 18, activated: false }];
+  }
+  return [{ x: width * 0.5, y: groundY - 210, radius: 18, activated: false }];
+}
+
+/**
+ * Respawn the wizard at the active checkpoint or starting position.
+ */
+export function respawnWizard(wizard, width, height, checkpoint = null) {
+  const groundY = height * CONFIG.world.groundRatio;
+  wizard.x = checkpoint ? checkpoint.x : width * 0.5;
+  wizard.y = checkpoint ? checkpoint.y - wizard.radius : groundY - wizard.radius;
   wizard.vx = 0;
   wizard.vy = 0;
   wizard.grounded = true;
