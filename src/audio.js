@@ -14,7 +14,7 @@ function getCtx() {
 /**
  * Play a lightweight synthesized sound effect using the Web Audio API.
  */
-export function playSound(type) {
+function playSound(type) {
   const ctx = getCtx();
   if (!ctx) return;
 

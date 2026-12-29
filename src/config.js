@@ -1,4 +1,4 @@
-export const CONFIG = {
+const CONFIG = {
   world: {
     starCount: 110,
     fireflyCount: 28,

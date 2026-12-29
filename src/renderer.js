@@ -1,9 +1,8 @@
-import { CONFIG } from "./config.js";
 
 /**
  * Draw the moonlit sky gradient, twinkling stars, and glowing full moon.
  */
-export function drawMoonlitSky(ctx, width, height, stars, time, level = 1) {
+function drawMoonlitSky(ctx, width, height, stars, time, level = 1) {
   const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
   skyGrad.addColorStop(0, CONFIG.palette.skyTop);
   skyGrad.addColorStop(0.52, CONFIG.palette.skyMid);
@@ -90,7 +89,7 @@ function drawPineTree(ctx, x, baseY, treeHeight, treeWidth, color) {
 /**
  * Draw layered mountains, pine forest silhouettes, mist, and fireflies.
  */
-export function drawLandscape(ctx, width, height, fireflies, time) {
+function drawLandscape(ctx, width, height, fireflies, time) {
   const horizonY = height * CONFIG.world.groundRatio;
 
   // 1. Far mountain range with subtle moonlit rim
@@ -182,7 +181,7 @@ export function drawLandscape(ctx, width, height, fireflies, time) {
 /**
  * Draw a moonlit gothic castle, floating islands, and fantasy decorations.
  */
-export function drawCastleEnvironment(ctx, width, height, time = 0, level = 1) {
+function drawCastleEnvironment(ctx, width, height, time = 0, level = 1) {
   const horizonY = height * CONFIG.world.groundRatio;
   const isFinal = level >= 4;
 
@@ -340,7 +339,7 @@ export function drawCastleEnvironment(ctx, width, height, time = 0, level = 1) {
 /**
  * Draw floating moonlit platforms, including hidden platforms revealed by Moonlight.
  */
-export function drawPlatforms(ctx, platforms, time = 0) {
+function drawPlatforms(ctx, platforms, time = 0) {
   for (const plat of platforms) {
     if (plat.hidden && plat.revealAlpha <= 0.02) continue;
     if (plat.disappearing && plat.platState === "gone") continue;
@@ -382,7 +381,7 @@ export function drawPlatforms(ctx, platforms, time = 0) {
 /**
  * Draw the expanding Moonlight activation pulse ring.
  */
-export function drawMoonlightPulse(ctx, pulse) {
+function drawMoonlightPulse(ctx, pulse) {
   if (!pulse || pulse.alpha <= 0.01) return;
 
   ctx.save();
@@ -400,7 +399,7 @@ export function drawMoonlightPulse(ctx, pulse) {
 /**
  * Draw magical projectiles fired by the Guardian Boss.
  */
-export function drawBossBolts(ctx, bossBolts) {
+function drawBossBolts(ctx, bossBolts) {
   for (const bolt of bossBolts) {
     ctx.save();
     ctx.shadowColor = "#ff4d79";
@@ -416,7 +415,7 @@ export function drawBossBolts(ctx, bossBolts) {
 /**
  * Draw collectible lunar crystals with floating bob and pulse animation.
  */
-export function drawCrystals(ctx, crystals, time = 0) {
+function drawCrystals(ctx, crystals, time = 0) {
   for (const crystal of crystals) {
     if (crystal.collected) continue;
 
@@ -455,7 +454,7 @@ export function drawCrystals(ctx, crystals, time = 0) {
 /**
  * Draw moonlit checkpoint lanterns.
  */
-export function drawCheckpoints(ctx, checkpoints, time = 0) {
+function drawCheckpoints(ctx, checkpoints, time = 0) {
   for (const cp of checkpoints) {
     ctx.save();
     ctx.translate(cp.x, cp.y);
@@ -483,7 +482,7 @@ export function drawCheckpoints(ctx, checkpoints, time = 0) {
 /**
  * Draw the swirling Level 1 Moonlight Exit Portal.
  */
-export function drawExitPortal(ctx, portal, time = 0) {
+function drawExitPortal(ctx, portal, time = 0) {
   if (!portal) return;
 
   ctx.save();
@@ -515,7 +514,7 @@ export function drawExitPortal(ctx, portal, time = 0) {
 /**
  * Draw magical projectiles fired by the Guardian Boss.
  */
-export function drawBossBolts(ctx, bossBolts) {
+function drawBossBolts(ctx, bossBolts) {
   for (const bolt of bossBolts) {
     ctx.save();
     ctx.shadowColor = "#ff4d79";
@@ -531,7 +530,7 @@ export function drawBossBolts(ctx, bossBolts) {
 /**
  * Draw the Level 4 Shadow Moon Guardian Boss with animations and health bar.
  */
-export function drawBoss(ctx, boss, time = 0) {
+function drawBoss(ctx, boss, time = 0) {
   if (!boss || boss.defeated) return;
 
   ctx.save();
@@ -603,7 +602,7 @@ export function drawBoss(ctx, boss, time = 0) {
 /**
  * Draw magical projectiles fired by the Guardian Boss.
  */
-export function drawBossBolts(ctx, bossBolts) {
+function drawBossBolts(ctx, bossBolts) {
   for (const bolt of bossBolts) {
     ctx.save();
     ctx.shadowColor = "#ff4d79";
@@ -619,7 +618,7 @@ export function drawBossBolts(ctx, bossBolts) {
 /**
  * Draw moving magical obstacle orbs, rotating traps, and energy barriers.
  */
-export function drawObstacles(ctx, obstacles, time = 0) {
+function drawObstacles(ctx, obstacles, time = 0) {
   for (const obs of obstacles) {
     ctx.save();
 
@@ -695,7 +694,7 @@ export function drawObstacles(ctx, obstacles, time = 0) {
 /**
  * Draw the Moon Wizard with a magical robe, pointed hat, glowing staff, and idle animation.
  */
-export function drawWizard(ctx, wizard, time = 0) {
+function drawWizard(ctx, wizard, time = 0) {
   if (wizard.invulnTimer > 0 && Math.floor(time * 14) % 2 === 0) {
     return;
   }
@@ -820,7 +819,7 @@ export function drawWizard(ctx, wizard, time = 0) {
 /**
  * Draw magical projectiles fired by the Guardian Boss.
  */
-export function drawBossBolts(ctx, bossBolts) {
+function drawBossBolts(ctx, bossBolts) {
   for (const bolt of bossBolts) {
     ctx.save();
     ctx.shadowColor = "#ff4d79";
@@ -836,7 +835,7 @@ export function drawBossBolts(ctx, bossBolts) {
 /**
  * Draw active lunar bolts with glowing comet trails.
  */
-export function drawBolts(ctx, bolts) {
+function drawBolts(ctx, bolts) {
   for (const bolt of bolts) {
     ctx.save();
 
@@ -867,7 +866,7 @@ export function drawBolts(ctx, bolts) {
 /**
  * Draw floating boss damage numbers.
  */
-export function drawDamageTexts(ctx, damageTexts) {
+function drawDamageTexts(ctx, damageTexts) {
   for (const dmg of damageTexts) {
     ctx.save();
     ctx.globalAlpha = Math.max(0, dmg.life / 0.7);
@@ -884,7 +883,7 @@ export function drawDamageTexts(ctx, damageTexts) {
 /**
  * Draw shadow wisp enemies.
  */
-export function drawWisps(ctx, wisps, time) {
+function drawWisps(ctx, wisps, time) {
   for (const wisp of wisps) {
     const pulse = 1 + 0.12 * Math.sin(time * 5 + wisp.wobblePhase);
     ctx.save();
@@ -907,7 +906,7 @@ export function drawWisps(ctx, wisps, time) {
 /**
  * Draw spell impact and ambient particles.
  */
-export function drawParticles(ctx, particles) {
+function drawParticles(ctx, particles) {
   for (const p of particles) {
     const alpha = Math.max(0, p.life / p.maxLife);
     ctx.save();

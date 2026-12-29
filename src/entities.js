@@ -1,10 +1,8 @@
-import { CONFIG } from "./config.js";
-import { clamp, randomRange } from "./utils.js";
 
 /**
  * Create ambient twinkling stars for the night sky.
  */
-export function createStars(width, height, count = CONFIG.world.starCount) {
+function createStars(width, height, count = CONFIG.world.starCount) {
   const stars = [];
   for (let i = 0; i < count; i++) {
     stars.push({
@@ -21,7 +19,7 @@ export function createStars(width, height, count = CONFIG.world.starCount) {
 /**
  * Create drifting moonlit fireflies near the ground.
  */
-export function createFireflies(width, height, count = CONFIG.world.fireflyCount) {
+function createFireflies(width, height, count = CONFIG.world.fireflyCount) {
   const fireflies = [];
   for (let i = 0; i < count; i++) {
     fireflies.push({
@@ -39,7 +37,7 @@ export function createFireflies(width, height, count = CONFIG.world.fireflyCount
 /**
  * Create floating moonlit platforms for the given level.
  */
-export function createPlatforms(width, height, level = 1) {
+function createPlatforms(width, height, level = 1) {
   const groundY = height * CONFIG.world.groundRatio;
 
   if (level === 2) {
@@ -328,7 +326,7 @@ export function createPlatforms(width, height, level = 1) {
 /**
  * Smoothly update moving and disappearing platforms.
  */
-export function updatePlatforms(platforms, time, dt = 0.016) {
+function updatePlatforms(platforms, time, dt = 0.016) {
   for (const plat of platforms) {
     const prevX = plat.x;
     const prevY = plat.y;
@@ -362,7 +360,7 @@ export function updatePlatforms(platforms, time, dt = 0.016) {
 /**
  * Create collectible lunar crystals along the platforming path.
  */
-export function createCrystals(width, height, level = 1) {
+function createCrystals(width, height, level = 1) {
   const groundY = height * CONFIG.world.groundRatio;
   if (level === 2) {
     return [
@@ -453,7 +451,7 @@ export function createCrystals(width, height, level = 1) {
 /**
  * Create the Moonlight Exit Portal for the given level.
  */
-export function createExitPortal(width, height, level = 1) {
+function createExitPortal(width, height, level = 1) {
   const groundY = height * CONFIG.world.groundRatio;
   if (level === 2) {
     return {
@@ -544,7 +542,7 @@ export function createExitPortal(width, height, level = 1) {
 /**
  * Create the Moon Wizard player entity.
  */
-export function createWizard(width, height) {
+function createWizard(width, height) {
   const groundY = height * CONFIG.world.groundRatio;
   return {
     x: width * 0.5,
@@ -569,7 +567,7 @@ export function createWizard(width, height) {
 /**
  * Create mid-level moonlit checkpoints.
  */
-export function createCheckpoints(width, height, level = 1) {
+function createCheckpoints(width, height, level = 1) {
   const groundY = height * CONFIG.world.groundRatio;
   if (level === 2) {
     return [{ x: width * 0.42, y: groundY - 195, radius: 18, activated: false }];
@@ -648,7 +646,7 @@ export function createCheckpoints(width, height, level = 1) {
 /**
  * Respawn the wizard at the active checkpoint or starting position.
  */
-export function respawnWizard(wizard, width, height, checkpoint = null) {
+function respawnWizard(wizard, width, height, checkpoint = null) {
   const groundY = height * CONFIG.world.groundRatio;
   wizard.x = checkpoint ? checkpoint.x : width * 0.5;
   wizard.y = checkpoint ? checkpoint.y - wizard.radius : groundY - wizard.radius;
@@ -662,7 +660,7 @@ export function respawnWizard(wizard, width, height, checkpoint = null) {
 /**
  * Create moving magical obstacles, rotating traps, and energy barriers.
  */
-export function createObstacles(width, height, level = 1) {
+function createObstacles(width, height, level = 1) {
   const groundY = height * CONFIG.world.groundRatio;
   const speedMult = 1 + (level - 1) * 0.18;
   const obstacles = [
@@ -795,7 +793,7 @@ export function createObstacles(width, height, level = 1) {
 /**
  * Smoothly animate moving orbs, rotating traps, and energy barriers.
  */
-export function updateObstacles(obstacles, time, dt = 0.016) {
+function updateObstacles(obstacles, time, dt = 0.016) {
   for (const obs of obstacles) {
     if (obs.axis === "x") {
       obs.x = obs.baseX + Math.sin(time * obs.speed + obs.phase) * obs.range;
@@ -811,7 +809,7 @@ export function updateObstacles(obstacles, time, dt = 0.016) {
 /**
  * Create the Level 4 Shadow Moon Guardian Boss.
  */
-export function createBoss(width, height) {
+function createBoss(width, height) {
   const groundY = height * CONFIG.world.groundRatio;
   return {
     x: width * 0.5,
@@ -834,7 +832,7 @@ export function createBoss(width, height) {
 /**
  * Animate the Guardian Boss, attack cycle, and defeat animation.
  */
-export function updateBoss(boss, time, dt) {
+function updateBoss(boss, time, dt) {
   if (!boss || boss.defeated) return;
 
   if (boss.dying) {
@@ -862,7 +860,7 @@ export function updateBoss(boss, time, dt) {
 /**
  * Create a 3-bolt spread of magical guardian projectiles aimed at the wizard.
  */
-export function createBossBolts(boss, wizard) {
+function createBossBolts(boss, wizard) {
   const baseAngle = Math.atan2(wizard.y - boss.y, wizard.x - boss.x);
   const spreads = [-0.24, 0, 0.24];
   const speed = 260;
@@ -883,7 +881,7 @@ export function createBossBolts(boss, wizard) {
 /**
  * Update wizard horizontal movement, jumping, gravity, and platform landing.
  */
-export function updateWizard(wizard, input, dt, bounds, platforms = []) {
+function updateWizard(wizard, input, dt, bounds, platforms = []) {
   let moveX = 0;
 
   if (input.keys.has("KeyA") || input.keys.has("ArrowLeft")) moveX -= 1;
@@ -959,7 +957,7 @@ export function updateWizard(wizard, input, dt, bounds, platforms = []) {
 /**
  * Create a lunar bolt projectile aimed from the wizard's staff.
  */
-export function createMoonBolt(wizard) {
+function createMoonBolt(wizard) {
   const staffDist = wizard.radius + 10;
   const x = wizard.x + Math.cos(wizard.aimAngle) * staffDist;
   const y = wizard.y + Math.sin(wizard.aimAngle) * staffDist;
@@ -978,7 +976,7 @@ export function createMoonBolt(wizard) {
 /**
  * Spawn a shadow wisp at a random screen edge.
  */
-export function createShadowWisp(width, height, wave) {
+function createShadowWisp(width, height, wave) {
   const edge = Math.floor(Math.random() * 4);
   let x = 0;
   let y = 0;
@@ -1009,7 +1007,7 @@ export function createShadowWisp(width, height, wave) {
 /**
  * Create a burst of glowing particles.
  */
-export function createParticles(x, y, color, count = 10) {
+function createParticles(x, y, color, count = 10) {
   const particles = [];
   for (let i = 0; i < count; i++) {
     const angle = Math.random() * Math.PI * 2;
