@@ -1,6 +1,7 @@
 import { CONFIG } from "./config.js";
 import { circleCollision, resizeCanvas } from "./utils.js";
 import {
+  createExitPortal,
   createFireflies,
   createMoonBolt,
   createParticles,
@@ -12,6 +13,7 @@ import {
 } from "./entities.js";
 import {
   drawBolts,
+  drawExitPortal,
   drawLandscape,
   drawMoonlightPulse,
   drawMoonlitSky,
@@ -47,6 +49,7 @@ const state = {
   stars: [],
   fireflies: [],
   platforms: [],
+  exitPortal: null,
   wizard: null,
   bolts: [],
   wisps: [],
@@ -76,6 +79,7 @@ function resetWorld() {
   state.wisps = [];
   state.particles = [];
   state.platforms = createPlatforms(state.width, state.height);
+  state.exitPortal = createExitPortal(state.width, state.height);
   state.wizard = createWizard(state.width, state.height);
   syncHud();
 }
@@ -91,6 +95,15 @@ function endGame() {
   overlayTitleEl.textContent = "The Moon Fades";
   overlaySubtitleEl.textContent = `You banished ${state.score} shadow wisps and reached Wave ${state.wave}.`;
   startButtonEl.textContent = "Cast Again";
+  overlayEl.classList.remove("is-hidden");
+}
+
+function winGame() {
+  state.running = false;
+  state.particles.push(...createParticles(state.exitPortal.x, state.exitPortal.y, "#7ce8ff", 28));
+  overlayTitleEl.textContent = "Level 1 Complete!";
+  overlaySubtitleEl.textContent = `You reached the Moonlight Portal with ${state.score} wisps banished.`;
+  startButtonEl.textContent = "Play Again";
   overlayEl.classList.remove("is-hidden");
 }
 
@@ -159,6 +172,12 @@ function update(dt) {
     { width: state.width, height: state.height },
     state.platforms
   );
+
+  // Check Level 1 victory condition
+  if (state.exitPortal && circleCollision(state.wizard, state.exitPortal)) {
+    winGame();
+    return;
+  }
 
   if (state.input.pointer.down) {
     tryCastBolt();
@@ -244,6 +263,7 @@ function render() {
   drawMoonlitSky(ctx, state.width, state.height, state.stars, state.time);
   drawLandscape(ctx, state.width, state.height, state.fireflies, state.time);
   drawPlatforms(ctx, state.platforms, state.time);
+  drawExitPortal(ctx, state.exitPortal, state.time);
   drawMoonlightPulse(ctx, state.moonlightPulse);
   drawParticles(ctx, state.particles);
   drawBolts(ctx, state.bolts);
@@ -270,6 +290,7 @@ function handleResize() {
   state.stars = createStars(state.width, state.height);
   state.fireflies = createFireflies(state.width, state.height);
   state.platforms = createPlatforms(state.width, state.height);
+  state.exitPortal = createExitPortal(state.width, state.height);
 }
 
 function bindEvents() {

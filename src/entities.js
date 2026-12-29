@@ -50,6 +50,18 @@ export function createPlatforms(width, height) {
 }
 
 /**
+ * Create the Level 1 Moonlight Exit Portal at the top of the platform path.
+ */
+export function createExitPortal(width, height) {
+  const groundY = height * CONFIG.world.groundRatio;
+  return {
+    x: width * 0.28 + Math.min(170, width * 0.18) * 0.5,
+    y: groundY - 305,
+    radius: 26,
+  };
+}
+
+/**
  * Create the Moon Wizard player entity.
  */
 export function createWizard(width, height) {

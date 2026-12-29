@@ -226,6 +226,38 @@ export function drawMoonlightPulse(ctx, pulse) {
 }
 
 /**
+ * Draw the swirling Level 1 Moonlight Exit Portal.
+ */
+export function drawExitPortal(ctx, portal, time = 0) {
+  if (!portal) return;
+
+  ctx.save();
+  ctx.translate(portal.x, portal.y);
+
+  const pulse = 1 + 0.08 * Math.sin(time * 4);
+  const outerGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, portal.radius * 1.9 * pulse);
+  outerGrad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+  outerGrad.addColorStop(0.45, "rgba(124, 232, 255, 0.7)");
+  outerGrad.addColorStop(1, "rgba(124, 232, 255, 0)");
+
+  ctx.fillStyle = outerGrad;
+  ctx.beginPath();
+  ctx.arc(0, 0, portal.radius * 1.9 * pulse, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Rotating rune ring
+  ctx.rotate(time * 1.6);
+  ctx.strokeStyle = "#e8f8ff";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([8, 6]);
+  ctx.beginPath();
+  ctx.arc(0, 0, portal.radius * 0.9, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+/**
  * Draw the Moon Wizard with a magical robe, pointed hat, glowing staff, and idle animation.
  */
 export function drawWizard(ctx, wizard, time = 0) {
