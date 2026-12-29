@@ -179,6 +179,113 @@ export function drawLandscape(ctx, width, height, fireflies, time) {
 }
 
 /**
+ * Draw a moonlit gothic castle, floating islands, and fantasy decorations.
+ */
+export function drawCastleEnvironment(ctx, width, height, time = 0) {
+  const horizonY = height * CONFIG.world.groundRatio;
+
+  // 1. Distant Moonlit Castle Silhouette
+  const castleX = width * 0.62;
+  const castleY = horizonY - 22;
+  ctx.fillStyle = "#0b1330";
+
+  // Main keep & battlements
+  ctx.fillRect(castleX - 55, castleY - 95, 110, 95);
+  // Left & right towers
+  ctx.fillRect(castleX - 78, castleY - 125, 28, 125);
+  ctx.fillRect(castleX + 50, castleY - 118, 28, 118);
+
+  // Pointed spires
+  ctx.beginPath();
+  ctx.moveTo(castleX - 82, castleY - 125);
+  ctx.lineTo(castleX - 64, castleY - 170);
+  ctx.lineTo(castleX - 46, castleY - 125);
+  ctx.moveTo(castleX + 46, castleY - 118);
+  ctx.lineTo(castleX + 64, castleY - 160);
+  ctx.lineTo(castleX + 82, castleY - 118);
+  ctx.moveTo(castleX - 22, castleY - 95);
+  ctx.lineTo(castleX, castleY - 148);
+  ctx.lineTo(castleX + 22, castleY - 95);
+  ctx.fill();
+
+  // Glowing castle windows
+  ctx.fillStyle = "rgba(124, 232, 255, 0.7)";
+  const windows = [
+    [castleX - 64, castleY - 95],
+    [castleX + 64, castleY - 90],
+    [castleX - 18, castleY - 62],
+    [castleX + 18, castleY - 62],
+  ];
+  for (const [wx, wy] of windows) {
+    ctx.beginPath();
+    ctx.arc(wx, wy, 3.2, Math.PI, 0);
+    ctx.lineTo(wx + 3.2, wy + 7);
+    ctx.lineTo(wx - 3.2, wy + 7);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // 2. Floating Islands with hanging crystals
+  const islands = [
+    { x: width * 0.14, y: height * 0.28, w: 96, phase: 0 },
+    { x: width * 0.86, y: height * 0.34, w: 82, phase: 2.1 },
+  ];
+  for (const isl of islands) {
+    const floatY = isl.y + Math.sin(time * 1.4 + isl.phase) * 5;
+    ctx.save();
+    ctx.translate(isl.x, floatY);
+
+    // Underside lunar glow
+    ctx.fillStyle = "rgba(124, 232, 255, 0.14)";
+    ctx.beginPath();
+    ctx.ellipse(0, 12, isl.w * 0.55, 16, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rocky underside
+    ctx.fillStyle = "#10193d";
+    ctx.beginPath();
+    ctx.moveTo(-isl.w * 0.5, 0);
+    ctx.lineTo(isl.w * 0.5, 0);
+    ctx.lineTo(isl.w * 0.18, 28);
+    ctx.lineTo(-isl.w * 0.12, 34);
+    ctx.closePath();
+    ctx.fill();
+
+    // Top turf
+    ctx.fillStyle = "#1c2d63";
+    ctx.beginPath();
+    ctx.ellipse(0, 0, isl.w * 0.52, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Small glowing crystal on island
+    ctx.fillStyle = "#7ce8ff";
+    ctx.beginPath();
+    ctx.moveTo(0, -16);
+    ctx.lineTo(5, -4);
+    ctx.lineTo(-5, -4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 3. Fantasy ground decorations: glowing arcane crystals
+  const crystals = [width * 0.08, width * 0.92];
+  for (const cx of crystals) {
+    ctx.save();
+    ctx.shadowColor = "#7ce8ff";
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = "#9ef0ff";
+    ctx.beginPath();
+    ctx.moveTo(cx, horizonY - 22);
+    ctx.lineTo(cx + 6, horizonY + 4);
+    ctx.lineTo(cx - 6, horizonY + 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+/**
  * Draw floating moonlit platforms, including hidden platforms revealed by Moonlight.
  */
 export function drawPlatforms(ctx, platforms, time = 0) {

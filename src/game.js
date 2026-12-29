@@ -13,6 +13,7 @@ import {
 } from "./entities.js";
 import {
   drawBolts,
+  drawCastleEnvironment,
   drawExitPortal,
   drawLandscape,
   drawMoonlightPulse,
@@ -262,6 +263,7 @@ function update(dt) {
 function render() {
   drawMoonlitSky(ctx, state.width, state.height, state.stars, state.time);
   drawLandscape(ctx, state.width, state.height, state.fireflies, state.time);
+  drawCastleEnvironment(ctx, state.width, state.height, state.time);
   drawPlatforms(ctx, state.platforms, state.time);
   drawExitPortal(ctx, state.exitPortal, state.time);
   drawMoonlightPulse(ctx, state.moonlightPulse);
