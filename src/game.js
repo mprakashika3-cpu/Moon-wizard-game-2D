@@ -203,7 +203,7 @@ function render() {
   drawWisps(ctx, state.wisps, state.time);
 
   if (state.wizard) {
-    drawWizard(ctx, state.wizard);
+    drawWizard(ctx, state.wizard, state.time);
   }
 }
 

@@ -179,76 +179,123 @@ export function drawLandscape(ctx, width, height, fireflies, time) {
 }
 
 /**
- * Draw the Moon Wizard with robe, pointed hat, and glowing staff.
+ * Draw the Moon Wizard with a magical robe, pointed hat, glowing staff, and idle animation.
  */
-export function drawWizard(ctx, wizard) {
-  const bob = Math.sin(wizard.bobPhase) * 3;
+export function drawWizard(ctx, wizard, time = 0) {
+  const bob = Math.sin(wizard.bobPhase) * 3.5;
+  const sway = Math.sin(wizard.bobPhase * 0.5) * 1.5;
+  const crystalPulse = 1 + 0.18 * Math.sin(time * 4.5);
   const x = wizard.x;
   const y = wizard.y + bob;
 
   ctx.save();
   ctx.translate(x, y);
 
-  // Ground shadow
-  ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+  // Ground shadow (stays anchored while wizard bobs)
+  ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
   ctx.beginPath();
-  ctx.ellipse(0, wizard.radius + 6 - bob, wizard.radius * 0.9, 6, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, wizard.radius + 9 - bob, wizard.radius * 0.95, 6.5, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Aura
-  const auraColor = wizard.hurtFlash > 0 ? "rgba(255, 107, 139, 0.35)" : "rgba(124, 232, 255, 0.22)";
-  ctx.fillStyle = auraColor;
+  // Back-rim lunar aura for clear visibility against dark forest
+  const auraRadius = wizard.radius * 2.1;
+  const auraGrad = ctx.createRadialGradient(0, 0, wizard.radius * 0.3, 0, 0, auraRadius);
+  if (wizard.hurtFlash > 0) {
+    auraGrad.addColorStop(0, "rgba(255, 107, 139, 0.45)");
+    auraGrad.addColorStop(1, "rgba(255, 107, 139, 0)");
+  } else {
+    auraGrad.addColorStop(0, "rgba(124, 232, 255, 0.34)");
+    auraGrad.addColorStop(1, "rgba(124, 232, 255, 0)");
+  }
+  ctx.fillStyle = auraGrad;
   ctx.beginPath();
-  ctx.arc(0, 0, wizard.radius * 1.65, 0, Math.PI * 2);
+  ctx.arc(0, 0, auraRadius, 0, Math.PI * 2);
   ctx.fill();
 
-  // Robe
+  // Flowing magical robe
   ctx.fillStyle = wizard.hurtFlash > 0 ? "#ff6b8b" : CONFIG.palette.wizardRobe;
   ctx.beginPath();
-  ctx.moveTo(-14, 16);
-  ctx.lineTo(14, 16);
-  ctx.lineTo(8, -8);
-  ctx.lineTo(-8, -8);
+  ctx.moveTo(-15 - sway, 18);
+  ctx.quadraticCurveTo(0, 21, 15 + sway, 18);
+  ctx.lineTo(9, -7);
+  ctx.lineTo(-9, -7);
   ctx.closePath();
   ctx.fill();
 
-  // Head
-  ctx.fillStyle = "#e8d8c8";
+  // Robe glowing trim
+  ctx.strokeStyle = CONFIG.palette.wizardTrim;
+  ctx.lineWidth = 1.6;
   ctx.beginPath();
-  ctx.arc(0, -10, 7, 0, Math.PI * 2);
+  ctx.moveTo(-14 - sway, 17);
+  ctx.quadraticCurveTo(0, 20, 14 + sway, 17);
+  ctx.stroke();
+
+  // Crescent moon emblem on robe
+  ctx.fillStyle = "#e8f6ff";
+  ctx.beginPath();
+  ctx.arc(0, 6, 4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = wizard.hurtFlash > 0 ? "#ff6b8b" : CONFIG.palette.wizardRobe;
+  ctx.beginPath();
+  ctx.arc(1.8, 5.2, 3.3, 0, Math.PI * 2);
   ctx.fill();
 
-  // Wizard hat
+  // Wizard head
+  ctx.fillStyle = "#f0dfd0";
+  ctx.beginPath();
+  ctx.arc(0, -10, 7.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Glowing eyes
+  ctx.fillStyle = CONFIG.palette.wizardTrim;
+  ctx.beginPath();
+  ctx.arc(-2.5, -10, 1.2, 0, Math.PI * 2);
+  ctx.arc(2.5, -10, 1.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Pointed wizard hat with curved tip
   ctx.fillStyle = CONFIG.palette.wizardHat;
   ctx.beginPath();
-  ctx.moveTo(-14, -13);
-  ctx.lineTo(14, -13);
-  ctx.lineTo(0, -34);
+  ctx.moveTo(-16, -13);
+  ctx.quadraticCurveTo(0, -11, 16, -13);
+  ctx.lineTo(10, -17);
+  ctx.quadraticCurveTo(4, -32, -3 + sway * 0.6, -37);
+  ctx.quadraticCurveTo(-8, -26, -10, -17);
   ctx.closePath();
   ctx.fill();
 
+  // Hat band
   ctx.strokeStyle = CONFIG.palette.wizardTrim;
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 2.2;
   ctx.beginPath();
-  ctx.moveTo(-13, -13);
-  ctx.lineTo(13, -13);
+  ctx.moveTo(-10, -16);
+  ctx.quadraticCurveTo(0, -14, 10, -16);
   ctx.stroke();
 
   // Staff aimed toward pointer
-  const staffX = Math.cos(wizard.aimAngle) * (wizard.radius + 8);
-  const staffY = Math.sin(wizard.aimAngle) * (wizard.radius + 8);
-  ctx.strokeStyle = "#8d6e63";
-  ctx.lineWidth = 3;
+  const staffLen = wizard.radius + 11;
+  const staffX = Math.cos(wizard.aimAngle) * staffLen;
+  const staffY = Math.sin(wizard.aimAngle) * staffLen;
+  const handX = Math.cos(wizard.aimAngle) * 7;
+  const handY = Math.sin(wizard.aimAngle) * 7 + 2;
+
+  ctx.strokeStyle = "#9c7a65";
+  ctx.lineWidth = 3.2;
+  ctx.lineCap = "round";
   ctx.beginPath();
-  ctx.moveTo(0, 0);
+  ctx.moveTo(handX, handY);
   ctx.lineTo(staffX, staffY);
   ctx.stroke();
 
-  // Staff crystal
-  ctx.fillStyle = CONFIG.palette.boltGlow;
+  // Glowing staff crystal orb
+  ctx.save();
+  ctx.shadowColor = CONFIG.palette.boltGlow;
+  ctx.shadowBlur = 16 * crystalPulse;
+  ctx.fillStyle = "#ffffff";
   ctx.beginPath();
-  ctx.arc(staffX, staffY, 4.5, 0, Math.PI * 2);
+  ctx.arc(staffX, staffY, 4.8 * crystalPulse, 0, Math.PI * 2);
   ctx.fill();
+  ctx.restore();
 
   ctx.restore();
 }
