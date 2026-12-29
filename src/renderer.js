@@ -826,17 +826,49 @@ export function drawBossBolts(ctx, bossBolts) {
 }
 
 /**
- * Draw active lunar bolts.
+ * Draw active lunar bolts with glowing comet trails.
  */
 export function drawBolts(ctx, bolts) {
   for (const bolt of bolts) {
     ctx.save();
+
+    // Comet trail
+    if (bolt.trail && bolt.trail.length > 1) {
+      for (let i = 0; i < bolt.trail.length; i++) {
+        const pt = bolt.trail[i];
+        const ratio = (i + 1) / bolt.trail.length;
+        ctx.globalAlpha = ratio * 0.45;
+        ctx.fillStyle = CONFIG.palette.boltGlow;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, bolt.radius * ratio * 0.85, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    ctx.globalAlpha = 1;
     ctx.shadowColor = CONFIG.palette.boltGlow;
-    ctx.shadowBlur = 14;
+    ctx.shadowBlur = 16;
     ctx.fillStyle = CONFIG.palette.boltCore;
     ctx.beginPath();
     ctx.arc(bolt.x, bolt.y, bolt.radius, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
+  }
+}
+
+/**
+ * Draw floating boss damage numbers.
+ */
+export function drawDamageTexts(ctx, damageTexts) {
+  for (const dmg of damageTexts) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, dmg.life / 0.7);
+    ctx.font = "bold 16px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#9ef0ff";
+    ctx.shadowColor = "#7ce8ff";
+    ctx.shadowBlur = 8;
+    ctx.fillText(dmg.text, dmg.x, dmg.y);
     ctx.restore();
   }
 }

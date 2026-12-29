@@ -27,6 +27,7 @@ import {
   drawCastleEnvironment,
   drawCheckpoints,
   drawCrystals,
+  drawDamageTexts,
   drawExitPortal,
   drawLandscape,
   drawMoonlightPulse,
@@ -80,6 +81,7 @@ const state = {
   bolts: [],
   wisps: [],
   particles: [],
+  damageTexts: [],
   input: {
     keys: new Set(),
     pointer: { x: window.innerWidth * 0.5, y: window.innerHeight * 0.35, down: false },
@@ -102,6 +104,7 @@ function loadLevel(level) {
   state.timeLeft = 60;
   state.bolts = [];
   state.bossBolts = [];
+  state.damageTexts = [];
   state.wisps = [];
   state.moonlightPulse = null;
   state.platforms = createPlatforms(state.width, state.height, level);
@@ -342,6 +345,8 @@ function update(dt) {
   // Update bolts
   for (let i = state.bolts.length - 1; i >= 0; i--) {
     const bolt = state.bolts[i];
+    bolt.trail.push({ x: bolt.x, y: bolt.y });
+    if (bolt.trail.length > 6) bolt.trail.shift();
     bolt.x += bolt.vx * dt;
     bolt.y += bolt.vy * dt;
     bolt.life -= dt;
@@ -361,6 +366,7 @@ function update(dt) {
     if (state.boss && !state.boss.defeated && circleCollision(bolt, state.boss)) {
       state.boss.health = Math.max(0, state.boss.health - 25);
       state.boss.hurtFlash = 1;
+      state.damageTexts.push({ x: bolt.x, y: bolt.y - 10, text: "-25", life: 0.7 });
       state.particles.push(...createParticles(bolt.x, bolt.y, "#b388ff", 10));
       state.bolts.splice(i, 1);
 
@@ -408,7 +414,7 @@ function update(dt) {
     }
   }
 
-  // Update particles
+  // Update particles & floating damage texts
   for (let i = state.particles.length - 1; i >= 0; i--) {
     const p = state.particles[i];
     p.x += p.vx * dt;
@@ -416,6 +422,14 @@ function update(dt) {
     p.life -= dt;
     if (p.life <= 0) {
       state.particles.splice(i, 1);
+    }
+  }
+  for (let i = state.damageTexts.length - 1; i >= 0; i--) {
+    const dmg = state.damageTexts[i];
+    dmg.y -= 36 * dt;
+    dmg.life -= dt;
+    if (dmg.life <= 0) {
+      state.damageTexts.splice(i, 1);
     }
   }
 
@@ -432,6 +446,7 @@ function render() {
   drawObstacles(ctx, state.obstacles, state.time);
   drawBoss(ctx, state.boss, state.time);
   drawBossBolts(ctx, state.bossBolts);
+  drawDamageTexts(ctx, state.damageTexts);
   drawExitPortal(ctx, state.exitPortal, state.time);
   drawMoonlightPulse(ctx, state.moonlightPulse);
   drawParticles(ctx, state.particles);

@@ -959,6 +959,7 @@ export function createMoonBolt(wizard) {
     vy: Math.sin(wizard.aimAngle) * CONFIG.bolt.speed,
     radius: CONFIG.bolt.radius,
     life: CONFIG.bolt.life,
+    trail: [],
   };
 }
 
