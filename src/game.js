@@ -290,8 +290,11 @@ function update(dt) {
     }
   }
 
-  // Check exit portal: award level + time bonus, advance up to Level 4 or win
+  // Check exit portal: on Level 4, require defeating the Guardian Boss first
   if (state.exitPortal && circleCollision(state.wizard, state.exitPortal)) {
+    if (state.boss && !state.boss.defeated) {
+      return;
+    }
     const levelBonus = 250 * state.level + Math.ceil(state.timeLeft) * 5;
     state.score += levelBonus;
     if (state.level < 4) {
