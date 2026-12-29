@@ -13,6 +13,7 @@ import {
 import {
   drawBolts,
   drawLandscape,
+  drawMoonlightPulse,
   drawMoonlitSky,
   drawParticles,
   drawPlatforms,
@@ -41,6 +42,8 @@ const state = {
   score: 0,
   wave: 1,
   spawnTimer: 0,
+  moonlightTimer: 0,
+  moonlightPulse: null,
   stars: [],
   fireflies: [],
   platforms: [],
@@ -67,6 +70,8 @@ function resetWorld() {
   state.score = 0;
   state.wave = 1;
   state.spawnTimer = 0.6;
+  state.moonlightTimer = 0;
+  state.moonlightPulse = null;
   state.bolts = [];
   state.wisps = [];
   state.particles = [];
@@ -87,6 +92,21 @@ function endGame() {
   overlaySubtitleEl.textContent = `You banished ${state.score} shadow wisps and reached Wave ${state.wave}.`;
   startButtonEl.textContent = "Cast Again";
   overlayEl.classList.remove("is-hidden");
+}
+
+function activateMoonlight() {
+  const wizard = state.wizard;
+  if (!state.running || !wizard || wizard.mana < 22) return;
+
+  wizard.mana -= 22;
+  state.moonlightTimer = 5.0;
+  state.moonlightPulse = {
+    x: wizard.x,
+    y: wizard.y,
+    radius: wizard.radius,
+    alpha: 0.95,
+  };
+  state.particles.push(...createParticles(wizard.x, wizard.y, "#9ef0ff", 16));
 }
 
 function tryCastBolt() {
@@ -116,6 +136,21 @@ function update(dt) {
   updateEnvironment(dt);
 
   if (!state.running) return;
+
+  // Update Moonlight reveal timer & platform fade
+  if (state.moonlightTimer > 0) {
+    state.moonlightTimer = Math.max(0, state.moonlightTimer - dt);
+  }
+  for (const plat of state.platforms) {
+    if (plat.hidden) {
+      const targetAlpha = state.moonlightTimer > 0 ? 1 : 0;
+      plat.revealAlpha += (targetAlpha - plat.revealAlpha) * Math.min(1, dt * 6);
+    }
+  }
+  if (state.moonlightPulse) {
+    state.moonlightPulse.radius += 520 * dt;
+    state.moonlightPulse.alpha = Math.max(0, state.moonlightPulse.alpha - dt * 1.4);
+  }
 
   updateWizard(
     state.wizard,
@@ -208,7 +243,8 @@ function update(dt) {
 function render() {
   drawMoonlitSky(ctx, state.width, state.height, state.stars, state.time);
   drawLandscape(ctx, state.width, state.height, state.fireflies, state.time);
-  drawPlatforms(ctx, state.platforms);
+  drawPlatforms(ctx, state.platforms, state.time);
+  drawMoonlightPulse(ctx, state.moonlightPulse);
   drawParticles(ctx, state.particles);
   drawBolts(ctx, state.bolts);
   drawWisps(ctx, state.wisps, state.time);
@@ -242,6 +278,9 @@ function bindEvents() {
   window.addEventListener("keydown", (e) => {
     if (e.code.startsWith("Arrow")) {
       e.preventDefault();
+    }
+    if (e.code === "KeyE" || e.code === "ShiftLeft" || e.code === "ShiftRight") {
+      activateMoonlight();
     }
     state.input.keys.add(e.code);
   });

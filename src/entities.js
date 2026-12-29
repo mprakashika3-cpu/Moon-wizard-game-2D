@@ -37,14 +37,15 @@ export function createFireflies(width, height, count = CONFIG.world.fireflyCount
 }
 
 /**
- * Create floating moonlit platforms for vertical traversal.
+ * Create floating moonlit platforms (some hidden until revealed by Moonlight).
  */
 export function createPlatforms(width, height) {
   const groundY = height * CONFIG.world.groundRatio;
   return [
-    { x: width * 0.16, y: groundY - 105, width: Math.min(180, width * 0.2), height: 14 },
-    { x: width * 0.42, y: groundY - 190, width: Math.min(200, width * 0.22), height: 14 },
-    { x: width * 0.68, y: groundY - 115, width: Math.min(180, width * 0.2), height: 14 },
+    { x: width * 0.16, y: groundY - 105, width: Math.min(180, width * 0.2), height: 14, hidden: false, revealAlpha: 1 },
+    { x: width * 0.42, y: groundY - 190, width: Math.min(200, width * 0.22), height: 14, hidden: true, revealAlpha: 0 },
+    { x: width * 0.68, y: groundY - 115, width: Math.min(180, width * 0.2), height: 14, hidden: false, revealAlpha: 1 },
+    { x: width * 0.28, y: groundY - 265, width: Math.min(170, width * 0.18), height: 14, hidden: true, revealAlpha: 0 },
   ];
 }
 
@@ -115,6 +116,7 @@ export function updateWizard(wizard, input, dt, bounds, platforms = []) {
   wizard.grounded = false;
   if (wizard.vy >= 0) {
     for (const plat of platforms) {
+      if (plat.hidden && plat.revealAlpha < 0.35) continue;
       const withinX =
         wizard.x + wizard.radius * 0.6 > plat.x &&
         wizard.x - wizard.radius * 0.6 < plat.x + plat.width;
