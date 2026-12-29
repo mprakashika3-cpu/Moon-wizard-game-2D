@@ -100,7 +100,7 @@ function loadLevel(level) {
   state.crystals = createCrystals(state.width, state.height, level);
   state.checkpoints = createCheckpoints(state.width, state.height, level);
   state.activeCheckpoint = null;
-  state.obstacles = createObstacles(state.width, state.height);
+  state.obstacles = createObstacles(state.width, state.height, level);
   state.exitPortal = createExitPortal(state.width, state.height, level);
   state.wizard = createWizard(state.width, state.height);
   syncHud();
@@ -133,7 +133,7 @@ function winGame() {
   state.running = false;
   state.particles.push(...createParticles(state.exitPortal.x, state.exitPortal.y, "#7ce8ff", 28));
   overlayTitleEl.textContent = "Realm Conquered!";
-  overlaySubtitleEl.textContent = `Final Score: ${state.score} · Crystals: ${state.crystalCount} · All 3 Levels Complete!`;
+  overlaySubtitleEl.textContent = `Final Score: ${state.score} · Crystals: ${state.crystalCount} · All 4 Levels Complete!`;
   startButtonEl.textContent = "Play Again";
   overlayEl.classList.remove("is-hidden");
 }
@@ -249,11 +249,11 @@ function update(dt) {
     }
   }
 
-  // Check exit portal: award level + time bonus, advance or win
+  // Check exit portal: award level + time bonus, advance up to Level 4 or win
   if (state.exitPortal && circleCollision(state.wizard, state.exitPortal)) {
     const levelBonus = 250 * state.level + Math.ceil(state.timeLeft) * 5;
     state.score += levelBonus;
-    if (state.level < 3) {
+    if (state.level < 4) {
       state.particles.push(...createParticles(state.exitPortal.x, state.exitPortal.y, "#7ce8ff", 24));
       loadLevel(state.level + 1);
       return;
@@ -407,7 +407,7 @@ function handleResize() {
   state.crystals = createCrystals(state.width, state.height, state.level);
   state.checkpoints = createCheckpoints(state.width, state.height, state.level);
   state.activeCheckpoint = null;
-  state.obstacles = createObstacles(state.width, state.height);
+  state.obstacles = createObstacles(state.width, state.height, level);
   state.exitPortal = createExitPortal(state.width, state.height, state.level);
 }
 

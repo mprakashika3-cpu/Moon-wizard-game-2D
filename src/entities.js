@@ -402,9 +402,10 @@ export function respawnWizard(wizard, width, height, checkpoint = null) {
 /**
  * Create moving magical obstacles, rotating traps, and energy barriers.
  */
-export function createObstacles(width, height) {
+export function createObstacles(width, height, level = 1) {
   const groundY = height * CONFIG.world.groundRatio;
-  return [
+  const speedMult = 1 + (level - 1) * 0.18;
+  const obstacles = [
     {
       type: "orb",
       x: width * 0.32,
@@ -414,7 +415,7 @@ export function createObstacles(width, height) {
       radius: 14,
       axis: "x",
       range: 90,
-      speed: 2.1,
+      speed: 2.1 * speedMult,
       phase: 0,
     },
     {
@@ -425,10 +426,10 @@ export function createObstacles(width, height) {
       baseY: groundY - 165,
       radius: 20,
       angle: 0,
-      rotSpeed: 3.4,
+      rotSpeed: 3.4 * speedMult,
       axis: "y",
       range: 45,
-      speed: 2.0,
+      speed: 2.0 * speedMult,
       phase: 1.5,
     },
     {
@@ -441,10 +442,29 @@ export function createObstacles(width, height) {
       height: 68,
       axis: "x",
       range: 105,
-      speed: 2.4,
+      speed: 2.4 * speedMult,
       phase: 0.7,
     },
   ];
+
+  if (level >= 3) {
+    obstacles.push({
+      type: "trap",
+      x: width * 0.72,
+      y: groundY - 250,
+      baseX: width * 0.72,
+      baseY: groundY - 250,
+      radius: 20,
+      angle: 0,
+      rotSpeed: -4.2,
+      axis: "x",
+      range: 75,
+      speed: 2.6,
+      phase: 2.1,
+    });
+  }
+
+  return obstacles;
 }
 
 /**
