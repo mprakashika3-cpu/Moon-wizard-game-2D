@@ -1,0 +1,217 @@
+:root {
+  --bg-night: #060919;
+  --bg-indigo: #111936;
+  --moon-glow: #e8f1ff;
+  --accent-cyan: #7ce8ff;
+  --accent-violet: #b388ff;
+  --danger-rose: #ff6b8b;
+  --glass-bg: rgba(11, 17, 40, 0.72);
+  --glass-border: rgba(173, 206, 255, 0.22);
+  --text-main: #edf4ff;
+  --text-muted: #9eb3d6;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-night);
+  color: var(--text-main);
+  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.game-shell {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* HUD */
+.hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 20px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hud-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hud-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+.hud-label {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.hud-value {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--moon-glow);
+}
+
+.bar-track {
+  width: 96px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.15s ease-out;
+}
+
+.bar-health {
+  background: linear-gradient(90deg, #ff6b8b, #ffb3c6);
+}
+
+.bar-mana {
+  background: linear-gradient(90deg, #4ecdc4, #7ce8ff);
+}
+
+/* Overlay */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(circle at 50% 35%, rgba(22, 34, 72, 0.65), rgba(4, 7, 20, 0.88));
+  backdrop-filter: blur(6px);
+  z-index: 5;
+  transition: opacity 0.25s ease;
+}
+
+.overlay.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.overlay-card {
+  width: min(440px, 100%);
+  padding: 32px 28px;
+  border-radius: 20px;
+  text-align: center;
+  background: rgba(12, 18, 42, 0.88);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(124, 232, 255, 0.12);
+}
+
+.overlay-kicker {
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-cyan);
+  margin-bottom: 8px;
+}
+
+.overlay-title {
+  font-size: clamp(1.9rem, 4vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--moon-glow);
+  text-shadow: 0 0 18px rgba(124, 232, 255, 0.35);
+  margin-bottom: 12px;
+}
+
+.overlay-subtitle {
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.controls-list {
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  margin-bottom: 24px;
+  font-size: 0.9rem;
+  color: var(--text-main);
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 26px;
+  border: none;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #071024;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--moon-glow));
+  box-shadow: 0 8px 24px rgba(124, 232, 255, 0.35);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(124, 232, 255, 0.45);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+@media (max-width: 640px) {
+  .hud {
+    padding: 12px;
+  }
+
+  .hud-pill {
+    padding: 6px 10px;
+    gap: 8px;
+  }
+
+  .bar-track {
+    width: 64px;
+  }
+}

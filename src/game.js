@@ -1,0 +1,264 @@
+import { CONFIG } from "./config.js";
+import { circleCollision, resizeCanvas } from "./utils.js";
+import {
+  createFireflies,
+  createMoonBolt,
+  createParticles,
+  createShadowWisp,
+  createStars,
+  createWizard,
+  updateWizard,
+} from "./entities.js";
+import {
+  drawBolts,
+  drawLandscape,
+  drawMoonlitSky,
+  drawParticles,
+  drawWisps,
+  drawWizard,
+} from "./renderer.js";
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const scoreEl = document.getElementById("scoreValue");
+const waveEl = document.getElementById("waveValue");
+const healthBarEl = document.getElementById("healthBar");
+const manaBarEl = document.getElementById("manaBar");
+const overlayEl = document.getElementById("overlay");
+const overlayTitleEl = document.getElementById("overlayTitle");
+const overlaySubtitleEl = document.getElementById("overlaySubtitle");
+const startButtonEl = document.getElementById("startButton");
+
+const state = {
+  running: false,
+  width: window.innerWidth,
+  height: window.innerHeight,
+  time: 0,
+  lastFrame: 0,
+  score: 0,
+  wave: 1,
+  spawnTimer: 0,
+  stars: [],
+  fireflies: [],
+  wizard: null,
+  bolts: [],
+  wisps: [],
+  particles: [],
+  input: {
+    keys: new Set(),
+    pointer: { x: window.innerWidth * 0.5, y: window.innerHeight * 0.35, down: false },
+  },
+};
+
+function syncHud() {
+  scoreEl.textContent = String(state.score);
+  waveEl.textContent = String(state.wave);
+  if (state.wizard) {
+    healthBarEl.style.width = `${(state.wizard.health / state.wizard.maxHealth) * 100}%`;
+    manaBarEl.style.width = `${(state.wizard.mana / state.wizard.maxMana) * 100}%`;
+  }
+}
+
+function resetWorld() {
+  state.score = 0;
+  state.wave = 1;
+  state.spawnTimer = 0.6;
+  state.bolts = [];
+  state.wisps = [];
+  state.particles = [];
+  state.wizard = createWizard(state.width, state.height);
+  syncHud();
+}
+
+function startGame() {
+  resetWorld();
+  state.running = true;
+  overlayEl.classList.add("is-hidden");
+}
+
+function endGame() {
+  state.running = false;
+  overlayTitleEl.textContent = "The Moon Fades";
+  overlaySubtitleEl.textContent = `You banished ${state.score} shadow wisps and reached Wave ${state.wave}.`;
+  startButtonEl.textContent = "Cast Again";
+  overlayEl.classList.remove("is-hidden");
+}
+
+function tryCastBolt() {
+  const wizard = state.wizard;
+  if (!wizard || wizard.castTimer > 0 || wizard.mana < CONFIG.wizard.castCost) {
+    return;
+  }
+  wizard.mana -= CONFIG.wizard.castCost;
+  wizard.castTimer = CONFIG.wizard.castCooldown;
+  state.bolts.push(createMoonBolt(wizard));
+}
+
+function updateEnvironment(dt) {
+  for (const fly of state.fireflies) {
+    fly.x += fly.vx * dt;
+    fly.y += fly.vy * dt;
+
+    if (fly.x < 0) fly.x = state.width;
+    if (fly.x > state.width) fly.x = 0;
+    if (fly.y < state.height * 0.4) fly.vy = Math.abs(fly.vy);
+    if (fly.y > state.height * 0.96) fly.vy = -Math.abs(fly.vy);
+  }
+}
+
+function update(dt) {
+  state.time += dt;
+  updateEnvironment(dt);
+
+  if (!state.running) return;
+
+  updateWizard(state.wizard, state.input, dt, { width: state.width, height: state.height });
+
+  if (state.input.pointer.down) {
+    tryCastBolt();
+  }
+
+  // Spawn shadow wisps
+  state.spawnTimer -= dt;
+  if (state.spawnTimer <= 0) {
+    state.wisps.push(createShadowWisp(state.width, state.height, state.wave));
+    const interval = Math.max(0.42, CONFIG.wisp.spawnInterval - state.wave * 0.08);
+    state.spawnTimer = interval;
+  }
+
+  // Update bolts
+  for (let i = state.bolts.length - 1; i >= 0; i--) {
+    const bolt = state.bolts[i];
+    bolt.x += bolt.vx * dt;
+    bolt.y += bolt.vy * dt;
+    bolt.life -= dt;
+
+    if (
+      bolt.life <= 0 ||
+      bolt.x < -20 ||
+      bolt.x > state.width + 20 ||
+      bolt.y < -20 ||
+      bolt.y > state.height + 20
+    ) {
+      state.bolts.splice(i, 1);
+    }
+  }
+
+  // Update wisps and collisions
+  for (let i = state.wisps.length - 1; i >= 0; i--) {
+    const wisp = state.wisps[i];
+    const angle = Math.atan2(state.wizard.y - wisp.y, state.wizard.x - wisp.x);
+    wisp.x += Math.cos(angle) * wisp.speed * dt;
+    wisp.y += Math.sin(angle) * wisp.speed * dt;
+
+    // Hit by bolt
+    let destroyed = false;
+    for (let j = state.bolts.length - 1; j >= 0; j--) {
+      if (circleCollision(wisp, state.bolts[j])) {
+        state.particles.push(...createParticles(wisp.x, wisp.y, CONFIG.palette.boltGlow, 12));
+        state.bolts.splice(j, 1);
+        state.wisps.splice(i, 1);
+        state.score += 1;
+        state.wave = 1 + Math.floor(state.score / 10);
+        destroyed = true;
+        break;
+      }
+    }
+    if (destroyed) continue;
+
+    // Collides with wizard
+    if (circleCollision(wisp, state.wizard)) {
+      state.particles.push(...createParticles(wisp.x, wisp.y, "#ff6b8b", 14));
+      state.wisps.splice(i, 1);
+      state.wizard.health = Math.max(0, state.wizard.health - CONFIG.wisp.damage);
+      state.wizard.hurtFlash = 1;
+
+      if (state.wizard.health <= 0) {
+        endGame();
+        break;
+      }
+    }
+  }
+
+  // Update particles
+  for (let i = state.particles.length - 1; i >= 0; i--) {
+    const p = state.particles[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.life -= dt;
+    if (p.life <= 0) {
+      state.particles.splice(i, 1);
+    }
+  }
+
+  syncHud();
+}
+
+function render() {
+  drawMoonlitSky(ctx, state.width, state.height, state.stars, state.time);
+  drawLandscape(ctx, state.width, state.height, state.fireflies, state.time);
+  drawParticles(ctx, state.particles);
+  drawBolts(ctx, state.bolts);
+  drawWisps(ctx, state.wisps, state.time);
+
+  if (state.wizard) {
+    drawWizard(ctx, state.wizard);
+  }
+}
+
+function gameLoop(timestamp) {
+  const dt = Math.min(0.05, (timestamp - state.lastFrame) / 1000 || 0);
+  state.lastFrame = timestamp;
+
+  update(dt);
+  render();
+  requestAnimationFrame(gameLoop);
+}
+
+function handleResize() {
+  const size = resizeCanvas(canvas, ctx);
+  state.width = size.width;
+  state.height = size.height;
+  state.stars = createStars(state.width, state.height);
+  state.fireflies = createFireflies(state.width, state.height);
+}
+
+function bindEvents() {
+  window.addEventListener("resize", handleResize);
+
+  window.addEventListener("keydown", (e) => {
+    state.input.keys.add(e.code);
+  });
+
+  window.addEventListener("keyup", (e) => {
+    state.input.keys.delete(e.code);
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    state.input.pointer.x = e.clientX;
+    state.input.pointer.y = e.clientY;
+  });
+
+  canvas.addEventListener("pointerdown", (e) => {
+    state.input.pointer.x = e.clientX;
+    state.input.pointer.y = e.clientY;
+    state.input.pointer.down = true;
+    if (state.running) tryCastBolt();
+  });
+
+  window.addEventListener("pointerup", () => {
+    state.input.pointer.down = false;
+  });
+
+  startButtonEl.addEventListener("click", startGame);
+}
+
+function initGame() {
+  handleResize();
+  resetWorld();
+  bindEvents();
+  requestAnimationFrame(gameLoop);
+}
+
+initGame();
