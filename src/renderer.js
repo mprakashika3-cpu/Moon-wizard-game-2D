@@ -3,7 +3,7 @@ import { CONFIG } from "./config.js";
 /**
  * Draw the moonlit sky gradient, twinkling stars, and glowing full moon.
  */
-export function drawMoonlitSky(ctx, width, height, stars, time) {
+export function drawMoonlitSky(ctx, width, height, stars, time, level = 1) {
   const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
   skyGrad.addColorStop(0, CONFIG.palette.skyTop);
   skyGrad.addColorStop(0.52, CONFIG.palette.skyMid);
@@ -31,10 +31,11 @@ export function drawMoonlitSky(ctx, width, height, stars, time) {
     }
   }
 
-  // Full moon with multi-layered halo and subtle craters
-  const moonX = width * 0.78;
-  const moonY = height * 0.19;
-  const moonRadius = Math.min(width, height) * 0.085;
+  // Full moon (giant glowing moon on final Level 4)
+  const isFinal = level >= 4;
+  const moonX = isFinal ? width * 0.5 : width * 0.78;
+  const moonY = isFinal ? height * 0.24 : height * 0.19;
+  const moonRadius = Math.min(width, height) * (isFinal ? 0.145 : 0.085);
 
   const outerHalo = ctx.createRadialGradient(moonX, moonY, moonRadius * 0.6, moonX, moonY, moonRadius * 4.2);
   outerHalo.addColorStop(0, CONFIG.palette.moonGlowOuter);
@@ -181,13 +182,14 @@ export function drawLandscape(ctx, width, height, fireflies, time) {
 /**
  * Draw a moonlit gothic castle, floating islands, and fantasy decorations.
  */
-export function drawCastleEnvironment(ctx, width, height, time = 0) {
+export function drawCastleEnvironment(ctx, width, height, time = 0, level = 1) {
   const horizonY = height * CONFIG.world.groundRatio;
+  const isFinal = level >= 4;
 
   // 1. Distant Moonlit Castle Silhouette
-  const castleX = width * 0.62;
+  const castleX = isFinal ? width * 0.5 : width * 0.62;
   const castleY = horizonY - 22;
-  ctx.fillStyle = "#0b1330";
+  ctx.fillStyle = isFinal ? "#0e1842" : "#0b1330";
 
   // Main keep & battlements
   ctx.fillRect(castleX - 55, castleY - 95, 110, 95);

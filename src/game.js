@@ -370,9 +370,9 @@ function update(dt) {
 }
 
 function render() {
-  drawMoonlitSky(ctx, state.width, state.height, state.stars, state.time);
+  drawMoonlitSky(ctx, state.width, state.height, state.stars, state.time, state.level);
   drawLandscape(ctx, state.width, state.height, state.fireflies, state.time);
-  drawCastleEnvironment(ctx, state.width, state.height, state.time);
+  drawCastleEnvironment(ctx, state.width, state.height, state.time, state.level);
   drawPlatforms(ctx, state.platforms, state.time);
   drawCheckpoints(ctx, state.checkpoints, state.time);
   drawCrystals(ctx, state.crystals, state.time);
